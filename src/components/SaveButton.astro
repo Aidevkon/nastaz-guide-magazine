@@ -1,0 +1,89 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  coverImage: string;
+  subtitle: string;
+}
+const { slug, title, coverImage, subtitle } = Astro.props;
+---
+
+<button
+  type="button"
+  class="js-save-btn inline-flex items-center gap-2 px-4 py-2.5 border border-ink/20 rounded-sm text-sm font-medium hover:border-terracotta hover:text-terracotta transition-colors"
+  data-slug={slug}
+  data-title={title}
+  data-cover={coverImage}
+  data-subtitle={subtitle}
+  aria-pressed="false"
+>
+  <span class="js-save-icon" aria-hidden="true">♡</span>
+  <span class="js-save-label">Αποθήκευσε</span>
+</button>
+
+<script>
+  interface SavedItem {
+    slug: string;
+    title: string;
+    cover: string;
+    subtitle: string;
+    savedAt: string;
+  }
+
+  const STORAGE_KEY = 'tinekanes:saved';
+
+  function getSaved(): SavedItem[] {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function setSaved(items: SavedItem[]) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    document.dispatchEvent(new CustomEvent('tinekanes:saved-changed'));
+  }
+
+  function updateButton(btn: HTMLButtonElement) {
+    const slug = btn.dataset.slug!;
+    const isSaved = getSaved().some((s) => s.slug === slug);
+    const icon = btn.querySelector('.js-save-icon')!;
+    const label = btn.querySelector('.js-save-label')!;
+    btn.setAttribute('aria-pressed', String(isSaved));
+    icon.textContent = isSaved ? '♥' : '♡';
+    if (isSaved) icon.classList.add('text-terracotta');
+    else icon.classList.remove('text-terracotta');
+    label.textContent = isSaved ? 'Αποθηκευμένο' : 'Αποθήκευσε';
+  }
+
+  // Initialize on page load + after view transitions
+  function initAll() {
+    document.querySelectorAll<HTMLButtonElement>('.js-save-btn').forEach((btn) => {
+      updateButton(btn);
+      if ((btn as any)._wired) return;
+      (btn as any)._wired = true;
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.slug!;
+        const items = getSaved();
+        const idx = items.findIndex((s) => s.slug === slug);
+        if (idx >= 0) {
+          items.splice(idx, 1);
+        } else {
+          items.push({
+            slug,
+            title: btn.dataset.title || '',
+            cover: btn.dataset.cover || '',
+            subtitle: btn.dataset.subtitle || '',
+            savedAt: new Date().toISOString(),
+          });
+        }
+        setSaved(items);
+        updateButton(btn);
+      });
+    });
+  }
+
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+</script>

@@ -1,0 +1,118 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Τα ταξίδια μου — Tinekanes Guide">
+  <section class="container-editorial py-16 md:py-24">
+    <div class="eyebrow text-terracotta mb-3">Τα ταξίδια μου</div>
+    <h1 class="font-serif font-display font-bold mb-4">
+      Αποθηκευμένα
+    </h1>
+    <p class="text-lead text-earth max-w-2xl mb-12">
+      Ό,τι κράτησες από τα τεύχη μας. Αποθηκεύονται στη συσκευή σου — χωρίς λογαριασμό.
+    </p>
+
+    <div id="saved-empty" class="hidden border border-earth/20 rounded-sm p-12 text-center">
+      <div class="font-serif text-2xl mb-2">Τίποτα ακόμα.</div>
+      <p class="text-earth mb-6">Ξεκίνα από το <a href="/" class="text-terracotta underline">Τεύχος 01</a> και αποθήκευσε όποιους οδηγούς θέλεις.</p>
+    </div>
+
+    <div id="saved-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"></div>
+
+    <div id="saved-footer" class="hidden mt-12 pt-6 border-t border-earth/20">
+      <button
+        id="clear-all"
+        type="button"
+        class="text-sm text-earth hover:text-terracotta transition-colors underline"
+      >
+        Καθάρισε όλα
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  interface SavedItem {
+    slug: string;
+    title: string;
+    cover: string;
+    subtitle: string;
+    savedAt: string;
+  }
+
+  const STORAGE_KEY = 'tinekanes:saved';
+
+  function getSaved(): SavedItem[] {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function render() {
+    const items = getSaved();
+    const list = document.getElementById('saved-list')!;
+    const empty = document.getElementById('saved-empty')!;
+    const footer = document.getElementById('saved-footer')!;
+
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      empty.classList.remove('hidden');
+      footer.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    footer.classList.remove('hidden');
+
+    items.forEach((item) => {
+      const card = document.createElement('a');
+      card.href = `/guides/${item.slug}/`;
+      card.className = 'group block bg-sand border border-earth/20 rounded-sm overflow-hidden hover:border-terracotta transition-colors';
+      card.innerHTML = `
+        <div class="aspect-[4/3] bg-sand relative overflow-hidden">
+          <img src="${item.cover}" alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-serif text-xl font-semibold mb-1 group-hover:text-terracotta transition-colors">${item.title}</h3>
+          <p class="text-sm text-earth line-clamp-2">${item.subtitle}</p>
+          <button type="button" class="js-remove mt-3 text-xs text-earth underline hover:text-terracotta" data-slug="${item.slug}">
+            Αφαίρεση
+          </button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+
+    list.querySelectorAll<HTMLButtonElement>('.js-remove').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const slug = btn.dataset.slug!;
+        const next = getSaved().filter((s) => s.slug !== slug);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        render();
+      });
+    });
+  }
+
+  function initClear() {
+    const btn = document.getElementById('clear-all') as HTMLButtonElement | null;
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      if (confirm('Να καθαρίσω όλα τα αποθηκευμένα;')) {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
+    });
+  }
+
+  render();
+  initClear();
+  document.addEventListener('astro:page-load', () => {
+    render();
+    initClear();
+  });
+</script>

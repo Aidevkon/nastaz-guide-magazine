@@ -1,0 +1,11 @@
+# Cloudflare Workers with Static Assets
+# Serves tinekanes-magazine/dist/ as the editorial magazine.
+# Deploy: npx wrangler deploy
+# Local:  npx wrangler dev
+
+name = "tinekanes-magazine"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "404-page"

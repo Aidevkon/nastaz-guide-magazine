@@ -1,0 +1,45 @@
+---
+interface Props {
+  name: string;
+  category: string;
+  note: string;
+  venueSlug?: string;
+  lat: number;
+  lng: number;
+}
+const { name, category, note, venueSlug, lat, lng } = Astro.props;
+
+const venueUrl = venueSlug
+  ? `https://site-pipeline.akntinidis.workers.dev/arkadia/vytina/${venueSlug}/`
+  : null;
+---
+
+<article class="rounded-sm border border-earth/20 bg-sand/30 p-5 md:p-6">
+  <div class="eyebrow text-terracotta mb-2">{category}</div>
+  <h3 class="font-serif text-xl font-semibold leading-tight">{name}</h3>
+  <p class="mt-2 text-sm text-earth leading-relaxed">{note}</p>
+
+  <div class="mt-4 flex items-center gap-3 text-xs">
+    {venueUrl ? (
+      <a
+        href={venueUrl}
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-terracotta text-cream font-medium rounded-sm hover:bg-ink transition-colors"
+      >
+        <span>Δες το site του</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ) : (
+      <span class="text-earth italic">Site σύντομα</span>
+    )}
+    <a
+      href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+      target="_blank"
+      rel="noopener"
+      class="text-earth hover:text-terracotta transition-colors"
+    >
+      Χάρτης ↗
+    </a>
+  </div>
+</article>

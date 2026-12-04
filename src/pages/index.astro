@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ChapterCard from '@/components/ChapterCard.astro';
+
+const issues = await getCollection('issues');
+const currentIssue = issues.find((i) => i.data.number === 1) || issues[0];
+
+if (!currentIssue) {
+  throw new Error('No issue found — expected at least Issue 01');
+}
+
+const allGuides = await getCollection('guides', (g) => g.data.issue === currentIssue.slug);
+const sorted = allGuides.sort((a, b) => a.data.order - b.data.order);
+const featured = sorted.filter((g) => g.data.featured);
+const rest = sorted.filter((g) => !g.data.featured);
+
+const issueNumber = String(currentIssue.data.number).padStart(2, '0');
+---
+
+<BaseLayout title={`Tinekanes Guide — Τεύχος ${issueNumber} · ${currentIssue.data.region}`}>
+  <!-- ═══ COVER ═══ -->
+  <section class="relative">
+    <!-- Hero image placeholder + image -->
+    <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
+      <img
+        src={currentIssue.data.coverImage}
+        alt=""
+        class="absolute inset-0 h-full w-full object-cover"
+        onerror="this.style.display='none'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/30 to-transparent"></div>
+
+      <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-20 text-cream">
+        <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber}</div>
+        <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">
+          {currentIssue.data.region}
+        </h1>
+        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">
+          {currentIssue.data.subtitle}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ISSUE INTRO ═══ -->
+  <section class="container-editorial py-16 md:py-24">
+    <div class="prose-editorial">
+      <div class="eyebrow text-terracotta mb-3">Το αφιέρωμα</div>
+      <p class="text-lead text-earth leading-relaxed">
+        {currentIssue.data.summary}
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ CHAPTERS ═══ -->
+  <section class="container-editorial pb-16 md:pb-24">
+    <div class="flex items-baseline justify-between mb-8 md:mb-12">
+      <h2 class="font-serif text-3xl md:text-4xl font-bold">Τα κεφάλαια</h2>
+      <span class="text-sm text-earth">
+        {sorted.length} οδηγοί
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+      {featured.map((guide) => (
+        <ChapterCard
+          href={`/guides/${guide.slug}/`}
+          number={String(guide.data.order).padStart(2, '0')}
+          category={guide.data.category}
+          title={guide.data.title}
+          subtitle={guide.data.subtitle}
+          coverImage={guide.data.coverImage}
+          order={guide.data.order}
+          featured
+        />
+      ))}
+    </div>
+
+    {rest.length > 0 && (
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mt-4 md:mt-6">
+        {rest.map((guide) => (
+          <ChapterCard
+            href={`/guides/${guide.slug}/`}
+            number={String(guide.data.order).padStart(2, '0')}
+            category={guide.data.category}
+            title={guide.data.title}
+            subtitle={guide.data.subtitle}
+            coverImage={guide.data.coverImage}
+            order={guide.data.order}
+          />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

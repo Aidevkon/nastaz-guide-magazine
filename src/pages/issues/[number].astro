@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const issues = await getCollection('issues');
+  return issues.map((i) => ({
+    params: { number: String(i.data.number).padStart(2, '0') },
+  }));
+}
+
+return Astro.redirect('/');
+---

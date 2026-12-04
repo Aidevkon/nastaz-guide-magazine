@@ -1,0 +1,90 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SpotCard from '@/components/SpotCard.astro';
+import SaveButton from '@/components/SaveButton.astro';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({
+    params: { slug: g.slug },
+    props: { guide: g },
+  }));
+}
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+}
+
+const { guide } = Astro.props;
+const { Content } = await guide.render();
+const { data } = guide;
+---
+
+<BaseLayout title={`${data.title} — Tinekanes Guide`} description={data.subtitle}>
+  <section class="relative">
+    <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
+      <img src={data.coverImage} alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
+      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
+      <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
+        <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
+        <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">{data.title}</h1>
+        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.subtitle}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-editorial -mt-6 md:-mt-8 relative z-10">
+    <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-sm">
+        <div>
+          <dt class="eyebrow text-earth mb-1">Καλύτερη εποχή</dt>
+          <dd class="font-medium">{data.bestSeason}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-earth mb-1">Χρόνος ανάγνωσης</dt>
+          <dd class="font-medium">{data.readTime}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
+          <dd class="font-medium">{data.idealFor.join(' · ')}</dd>
+        </div>
+        <div class="flex items-start">
+          <div>
+            <dt class="eyebrow text-earth mb-1">Κράτησέ το</dt>
+            <dd>
+              <SaveButton slug={guide.slug} title={data.title} subtitle={data.subtitle} coverImage={data.coverImage} />
+            </dd>
+          </div>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <article class="container-editorial py-16 md:py-24">
+    <div class="prose-editorial drop-cap">
+      <Content />
+    </div>
+  </article>
+
+  {data.spots.length > 0 && (
+    <section class="container-editorial pb-16 md:pb-24">
+      <div class="border-t border-earth/20 pt-12">
+        <div class="eyebrow text-terracotta mb-3">Στάσεις</div>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold mb-8">Τι να δεις, πού να φας</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          {data.spots.map((spot) => (
+            <SpotCard name={spot.name} category={spot.category} note={spot.note} venueSlug={spot.venueSlug} lat={spot.lat} lng={spot.lng} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="container-editorial pb-16">
+    <a href="/" class="inline-flex items-center gap-2 text-sm text-earth hover:text-terracotta transition-colors">
+      <span aria-hidden="true">←</span>
+      <span>Πίσω στο Τεύχος 01</span>
+    </a>
+  </section>
+</BaseLayout>

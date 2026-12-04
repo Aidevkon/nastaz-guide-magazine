@@ -1,0 +1,51 @@
+---
+interface Props {
+  href: string;
+  number: string;
+  category: string;
+  title: string;
+  subtitle: string;
+  coverImage: string;
+  order: number;
+  featured?: boolean;
+}
+const { href, number, category, title, subtitle, coverImage, order, featured = false } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'group block relative overflow-hidden rounded-sm bg-sand transition-transform duration-500 hover:scale-[1.01]',
+    featured ? 'md:col-span-2 aspect-[4/5] md:aspect-[16/10]' : 'aspect-[4/5]',
+  ]}
+>
+  <!-- Placeholder photo (fallback if real image missing) -->
+  <div class="absolute inset-0 bg-sand"></div>
+  <img
+    src={coverImage}
+    alt=""
+    class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+    loading="lazy"
+    onerror="this.style.display='none'"
+  />
+
+  <!-- Gradient overlay for text readability -->
+  <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
+
+  <!-- Content -->
+  <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-8 text-cream">
+    <div class="eyebrow text-cream/80 mb-2">
+      Chapter {number} · {category}
+    </div>
+    <h3 class="font-serif text-2xl md:text-3xl font-bold leading-tight mb-2 group-hover:text-cream">
+      {title}
+    </h3>
+    <p class="text-sm text-cream/80 leading-relaxed line-clamp-2 max-w-md">
+      {subtitle}
+    </p>
+    <div class="mt-4 flex items-center gap-2 text-sm text-cream/90 group-hover:text-cream transition-colors">
+      <span>Διάβασε</span>
+      <span aria-hidden="true">→</span>
+    </div>
+  </div>
+</a>

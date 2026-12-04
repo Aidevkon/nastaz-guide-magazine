@@ -1,0 +1,22 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<header class="border-b border-earth/20 bg-cream">
+  <div class="container-editorial flex items-center justify-between py-5 md:py-6">
+    <a href="/" class="flex items-baseline gap-2 group" aria-label="Tinekanes Guide — Αρχική">
+      <span class="font-serif text-xl md:text-2xl font-bold tracking-tight group-hover:text-terracotta transition-colors">
+        Tinekanes
+      </span>
+      <span class="eyebrow hidden sm:inline">Guide</span>
+    </a>
+
+    <nav class="flex items-center gap-6 md:gap-8" aria-label="Κύρια πλοήγηση">
+      <a href="/" class="text-sm text-ink hover:text-terracotta transition-colors">Ανακάλυψη</a>
+      <a href="/saved/" class="text-sm text-ink hover:text-terracotta transition-colors">
+        <span class="hidden md:inline">Τα ταξίδια μου</span>
+        <span class="md:hidden" aria-label="Τα ταξίδια μου">♥</span>
+      </a>
+    </nav>
+  </div>
+</header>

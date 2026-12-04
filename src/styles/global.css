@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Palette as CSS vars (parity with Tailwind) ─── */
+:root {
+  --cream:    #E5DFD1;
+  --sand:     #CDC7B8;
+  --ink:      #070606;
+  --earth:    #53403E;
+  --terracotta: #B23117;
+  --slate:    #7A8C98;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: theme('fontFamily.sans');
+    font-size: 1rem;
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--terracotta);
+    color: var(--cream);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: theme('fontFamily.serif');
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  h1 { font-weight: 700; }
+
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--terracotta); }
+
+  img, picture, video { display: block; max-width: 100%; height: auto; }
+
+  button { cursor: pointer; font: inherit; }
+
+  :focus-visible {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* ─── Editorial eyebrow ─── */
+  .eyebrow {
+    font-family: theme('fontFamily.sans');
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--earth);
+  }
+
+  /* ─── Drop cap for guide body ─── */
+  .drop-cap::first-letter {
+    font-family: theme('fontFamily.serif');
+    font-size: 4.5em;
+    font-weight: 700;
+    float: left;
+    line-height: 0.85;
+    margin: 0.05em 0.08em 0 0;
+    color: var(--terracotta);
+  }
+
+  /* ─── Pull quote ─── */
+  .pull-quote {
+    font-family: theme('fontFamily.serif');
+    font-style: italic;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.35;
+    color: var(--terracotta);
+    border-left: 3px solid var(--terracotta);
+    padding-left: 1.25rem;
+    margin: 2.5rem 0;
+  }
+
+  /* ─── Horizontal rule ─── */
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--earth);
+    opacity: 0.25;
+  }
+}
+
+@layer utilities {
+  .container-editorial {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .container-editorial { padding-inline: 2rem; }
+  }
+
+  .prose-editorial {
+    max-width: 68ch;
+    margin-inline: auto;
+  }
+}
+
+/* ─── View transition (Level 2) — subtle cross-fade ─── */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}
