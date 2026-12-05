@@ -102,6 +102,30 @@ These rules live in:
 - this file (`AGENTS.md`)
 - the voice of the guides themselves in `src/content/guides/`
 
+## Editorial Headlines Rule (title + subtitle)
+
+`title` + `subtitle` are the magazine cover. They must work like an Andro.gr front page: a concrete image, an opposition, or a curiosity gap — never a category label, never YouTube clickbait.
+
+**Formula:** `<place>:` + 2–3 concrete nouns the reader can *see* (fog, wood, rooster, hilopites), or an opposition (old / new, silence / noise, cold / warmth).
+
+**Allowed:**
+- «Βυτίνα: Ομίχλη, Ξύλο και Κόκορας με Χυλοπίτες»
+- «Δημητσάνα, ή Πώς Ένα Χωριό Έμαθε να Φτιάχνει Μπαρούτι»
+
+**Forbidden:**
+- ❌ «Οδηγός για τη Βυτίνα» (label, no image)
+- ❌ «Βυτίνα, το ομορφότερο χωριό της Αρκαδίας» (tourist cliché)
+- ❌ «ΒΥΤΙΝΑ!!! ΘΑ ΣΑΣ ΚΑΝΕΙ ΝΑ ΚΛΑΨΕΤΕ» (clickbait)
+- ❌ «Τα 10 πράγματα που πρέπει να δείτε στη Βυτίνα» (listicle)
+- ❌ «Ανακαλύψτε τη μαγεία της Βυτίνας» (banned word «μαγεία»)
+
+**Subtitle job:** not a repeat of the title. It adds the *second* image — the human gesture, the small rule, the detail that earns the trip. One sentence, no comma-spliced list of adjectives.
+
+- ✅ «Δύο ταβέρνες, ένα ελατοδάσος, και η σιωπή που δεν βρήκες στην πόλη.»
+- ❌ «Ένα μαγευτικό ταξίδι στις γεύσεις και την παράδοση.»
+
+This rule applies to **every published guide** in `src/content/guides/`. Drafts may keep working titles until they ship.
+
 ## Allowed components
 
 | Component | Purpose |
