@@ -1,4 +1,6 @@
 ---
+import { STORAGE_KEY, CHANGE_EVENT, isSaved } from '@/lib/saved';
+
 interface Props {
   slug: string;
   title: string;
@@ -22,65 +24,66 @@ const { slug, title, coverImage, subtitle } = Astro.props;
 </button>
 
 <script>
-  interface SavedItem {
-    slug: string;
-    title: string;
-    cover: string;
-    subtitle: string;
-    savedAt: string;
-  }
+  import { STORAGE_KEY, CHANGE_EVENT, isSaved, getSaved, setSaved } from '@/lib/saved';
 
-  const STORAGE_KEY = 'nastaz-guide:saved';
-
-  function getSaved(): SavedItem[] {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  function setSaved(items: SavedItem[]) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    document.dispatchEvent(new CustomEvent('nastaz-guide:saved-changed'));
-  }
+  const CONFIRM_EVENT = 'nastaz-guide:save-confirmation';
 
   function updateButton(btn: HTMLButtonElement) {
     const slug = btn.dataset.slug!;
-    const isSaved = getSaved().some((s) => s.slug === slug);
+    const saved = isSaved(slug);
     const icon = btn.querySelector('.js-save-icon')!;
     const label = btn.querySelector('.js-save-label')!;
-    btn.setAttribute('aria-pressed', String(isSaved));
-    icon.textContent = isSaved ? '♥' : '♡';
-    if (isSaved) icon.classList.add('text-terracotta');
-    else icon.classList.remove('text-terracotta');
-    label.textContent = isSaved ? 'Αποθηκευμένο' : 'Αποθήκευσε';
+    btn.setAttribute('aria-pressed', String(saved));
+    icon.textContent = saved ? '♥' : '♡';
+    icon.classList.toggle('text-terracotta', saved);
+    label.textContent = saved ? 'Αποθηκευμένο' : 'Αποθήκευσε';
   }
 
-  // Initialize on page load + after view transitions
+  function handleToggle(btn: HTMLButtonElement) {
+    const slug = btn.dataset.slug!;
+    const items = getSaved();
+    const idx = items.findIndex((s) => s.slug === slug);
+    let action: 'added' | 'removed';
+
+    if (idx >= 0) {
+      items.splice(idx, 1);
+      action = 'removed';
+    } else {
+      items.push({
+        slug,
+        title: btn.dataset.title || '',
+        cover: btn.dataset.cover || '',
+        subtitle: btn.dataset.subtitle || '',
+        savedAt: new Date().toISOString(),
+      });
+      action = 'added';
+    }
+
+    setSaved(items);
+    updateButton(btn);
+
+    window.dispatchEvent(
+      new CustomEvent(CONFIRM_EVENT, {
+        detail: { action, title: btn.dataset.title || '' },
+      }),
+    );
+  }
+
   function initAll() {
     document.querySelectorAll<HTMLButtonElement>('.js-save-btn').forEach((btn) => {
       updateButton(btn);
       if ((btn as any)._wired) return;
       (btn as any)._wired = true;
-      btn.addEventListener('click', () => {
-        const slug = btn.dataset.slug!;
-        const items = getSaved();
-        const idx = items.findIndex((s) => s.slug === slug);
-        if (idx >= 0) {
-          items.splice(idx, 1);
-        } else {
-          items.push({
-            slug,
-            title: btn.dataset.title || '',
-            cover: btn.dataset.cover || '',
-            subtitle: btn.dataset.subtitle || '',
-            savedAt: new Date().toISOString(),
-          });
-        }
-        setSaved(items);
-        updateButton(btn);
-      });
+      btn.addEventListener('click', () => handleToggle(btn));
+    });
+  }
+
+  // React to saves from other tabs / components on the same page.
+  if (!(window as any)._nastazSaveButtonWired) {
+    (window as any)._nastazSaveButtonWired = true;
+    document.addEventListener(CHANGE_EVENT, initAll);
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) initAll();
     });
   }
 

@@ -1,6 +1,8 @@
 ---
 import TopBar from '@/components/TopBar.astro';
 import Footer from '@/components/Footer.astro';
+import PhotoLightbox from '@/components/PhotoLightbox.astro';
+import SaveTripModal from '@/components/SaveTripModal.astro';
 import '@/styles/global.css';
 
 interface Props {
@@ -37,6 +39,8 @@ const { title, description = 'Ένα ταξιδιωτικό περιοδικό �
         <slot />
       </main>
       <Footer />
+      <PhotoLightbox />
+      <SaveTripModal />
     </div>
   </body>
 </html>

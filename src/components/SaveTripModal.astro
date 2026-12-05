@@ -1,0 +1,182 @@
+---
+/**
+ * Save-to-trip confirmation — the only other modal the magazine allows.
+ *
+ * SaveButton dispatches a window event after toggling storage; this dialog
+ * listens for it and confirms what happened. Keeping it separate means the
+ * button stays a button and the modal stays a modal, and both can be reused.
+ */
+---
+
+<dialog id="save-trip-modal" class="save-trip" aria-labelledby="save-trip-title" aria-modal="true">
+  <div class="save-trip__body">
+    <p class="save-trip__eyebrow js-save-trip-eyebrow">Τα ταξίδια μου</p>
+    <h2 id="save-trip-title" class="save-trip__title js-save-trip-title">Αποθηκεύτηκε</h2>
+    <p class="save-trip__text js-save-trip-text">Το βρήκες εδώ. Θα το ξαναβρείς στα ταξίδια σου.</p>
+    <div class="save-trip__actions">
+      <a href="/saved/" class="save-trip__primary js-save-trip-link">Άνοιξε τα ταξίδια μου</a>
+      <button type="button" class="save-trip__secondary js-save-trip-close">Συνέχισε το διάβασμα</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const EVENT = 'nastaz-guide:save-confirmation';
+
+  interface ConfirmationDetail {
+    action: 'added' | 'removed';
+    title?: string;
+  }
+
+  function getDialog(): HTMLDialogElement | null {
+    return document.getElementById('save-trip-modal') as HTMLDialogElement | null;
+  }
+
+  function init() {
+    const dialog = getDialog();
+    if (!dialog || (dialog as any)._wired) return;
+    (dialog as any)._wired = true;
+
+    dialog.querySelector('.js-save-trip-close')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  function show(detail: ConfirmationDetail) {
+    const dialog = getDialog();
+    if (!dialog) return;
+
+    const eyebrow = dialog.querySelector<HTMLElement>('.js-save-trip-eyebrow')!;
+    const title = dialog.querySelector<HTMLElement>('.js-save-trip-title')!;
+    const text = dialog.querySelector<HTMLElement>('.js-save-trip-text')!;
+    const link = dialog.querySelector<HTMLAnchorElement>('.js-save-trip-link')!;
+
+    if (detail.action === 'added') {
+      eyebrow.textContent = 'Τα ταξίδια μου';
+      title.textContent = 'Αποθηκεύτηκε';
+      text.textContent = detail.title
+        ? `«${detail.title}» — θα το ξαναβρείς στα ταξίδια σου.`
+        : 'Θα το ξαναβρείς στα ταξίδια σου.';
+      link.hidden = false;
+    } else {
+      eyebrow.textContent = 'Τα ταξίδια μου';
+      title.textContent = 'Αφαιρέθηκε';
+      text.textContent = 'Δεν είναι πια στα ταξίδια σου.';
+      link.hidden = true;
+    }
+
+    if (!dialog.open) dialog.showModal();
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+  window.addEventListener(EVENT, (event) => {
+    const detail = (event as CustomEvent<ConfirmationDetail>).detail;
+    if (!detail) return;
+    init();
+    show(detail);
+  });
+</script>
+
+<style>
+  .save-trip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(92vw, 30rem);
+  }
+
+  .save-trip::backdrop {
+    background: rgba(7, 6, 6, 0.7);
+  }
+
+  .save-trip__body {
+    background: var(--color-sand, #efe9dc);
+    border: 1px solid rgba(35, 30, 25, 0.15);
+    border-radius: 2px;
+    padding: 2rem 1.75rem 1.75rem;
+    text-align: left;
+  }
+
+  .save-trip__eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-terracotta, #b23117);
+    margin: 0 0 0.5rem;
+  }
+
+  .save-trip__title {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+    color: var(--color-ink, #14100c);
+  }
+
+  .save-trip__text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-earth, #4a3f33);
+    margin: 0 0 1.5rem;
+  }
+
+  .save-trip__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .save-trip__primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    background: var(--color-ink, #14100c);
+    color: var(--color-cream, #efe9dc);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+
+  .save-trip__primary:hover {
+    background: var(--color-terracotta, #b23117);
+  }
+
+  .save-trip__secondary {
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    background: transparent;
+    color: var(--color-earth, #4a3f33);
+    font-size: 0.875rem;
+    border: 1px solid rgba(35, 30, 25, 0.2);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .save-trip__secondary:hover {
+    border-color: var(--color-terracotta, #b23117);
+    color: var(--color-terracotta, #b23117);
+  }
+
+  .save-trip__primary:focus-visible,
+  .save-trip__secondary:focus-visible {
+    outline: 2px solid var(--color-terracotta, #b23117);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .save-trip[open] {
+      animation: save-trip-in 180ms ease-out;
+    }
+  }
+
+  @keyframes save-trip-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>

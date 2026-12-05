@@ -1,0 +1,171 @@
+---
+/**
+ * Photo lightbox — the only image modal the magazine allows.
+ *
+ * Native <dialog>: it traps focus, closes on Esc and on backdrop click, and
+ * needs no library. Any <img data-lightbox> or <figure data-lightbox> on the
+ * page opens it; the script delegates, so it works with View Transitions and
+ * with images rendered inside Markdown.
+ */
+---
+
+<dialog
+  id="photo-lightbox"
+  class="photo-lightbox"
+  aria-label="Μεγέθυνση φωτογραφίας"
+  aria-modal="true"
+>
+  <button type="button" class="photo-lightbox__close js-lightbox-close" aria-label="Κλείσιμο">
+    <span aria-hidden="true">×</span>
+  </button>
+  <figure class="photo-lightbox__figure">
+    <img class="photo-lightbox__img js-lightbox-img" src="" alt="" />
+    <figcaption class="photo-lightbox__caption js-lightbox-caption"></figcaption>
+  </figure>
+</dialog>
+
+<script>
+  const dialogId = 'photo-lightbox';
+
+  function getDialog(): HTMLDialogElement | null {
+    return document.getElementById(dialogId) as HTMLDialogElement | null;
+  }
+
+  function open(source: HTMLImageElement | null) {
+    const dialog = getDialog();
+    if (!dialog || !source) return;
+    const large = source.dataset.full || source.currentSrc || source.src;
+    if (!large) return;
+
+    const img = dialog.querySelector<HTMLImageElement>('.js-lightbox-img')!;
+    const caption = dialog.querySelector<HTMLElement>('.js-lightbox-caption')!;
+    img.src = large;
+    img.alt = source.alt || '';
+    const text = source.dataset.caption || source.alt || '';
+    caption.textContent = text;
+    caption.hidden = text.trim().length === 0;
+
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function close() {
+    const dialog = getDialog();
+    if (dialog?.open) dialog.close();
+  }
+
+  function init() {
+    const dialog = getDialog();
+    if (!dialog || (dialog as any)._wired) return;
+    (dialog as any)._wired = true;
+
+    dialog.querySelector('.js-lightbox-close')?.addEventListener('click', close);
+
+    // Backdrop click: the dialog element itself is the backdrop area, the
+    // figure is the content. A click that lands on the dialog node closes.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+  }
+
+  // Delegated open: one listener per page, works for content rendered later.
+  if (!(window as any)._nastazLightboxWired) {
+    (window as any)._nastazLightboxWired = true;
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const trigger = target.closest<HTMLElement>('[data-lightbox]');
+      if (!trigger) return;
+      // Do not hijack real links that happen to sit inside a lightbox figure.
+      const link = target.closest<HTMLAnchorElement>('a[href]');
+      if (link && !link.dataset.lightbox) return;
+      const image = trigger instanceof HTMLImageElement
+        ? trigger
+        : trigger.querySelector<HTMLImageElement>('img');
+      if (!image) return;
+      event.preventDefault();
+      init();
+      open(image);
+    });
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .photo-lightbox {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(96vw, 1400px);
+    max-height: 94vh;
+    overflow: visible;
+  }
+
+  .photo-lightbox::backdrop {
+    background: rgba(7, 6, 6, 0.88);
+  }
+
+  .photo-lightbox__figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .photo-lightbox__img {
+    display: block;
+    max-width: 96vw;
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 2px;
+  }
+
+  .photo-lightbox__caption {
+    color: var(--color-cream, #efe9dc);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-align: center;
+    max-width: 60ch;
+  }
+
+  .photo-lightbox__close {
+    position: absolute;
+    top: -2.5rem;
+    right: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--color-cream, #efe9dc);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .photo-lightbox__close:focus-visible {
+    outline: 2px solid var(--color-terracotta, #b23117);
+    outline-offset: 2px;
+  }
+
+  /* Images that open a lightbox advertise it with a cursor, nothing louder. */
+  [data-lightbox] {
+    cursor: zoom-in;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-lightbox[open] {
+      animation: lightbox-in 160ms ease-out;
+    }
+  }
+
+  @keyframes lightbox-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+</style>

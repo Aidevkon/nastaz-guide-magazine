@@ -33,7 +33,14 @@ const spotVenues = await Promise.all(
 <BaseLayout title={`${data.title} — Nastaz Guide`} description={data.subtitle}>
   <section class="relative">
     <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
-      <img src={data.coverImage} alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
+      <img
+        src={data.coverImage}
+        alt={data.title}
+        data-lightbox
+        data-caption={data.title}
+        class="absolute inset-0 h-full w-full object-cover cursor-zoom-in"
+        onerror="this.style.display='none'"
+      />
       <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
         <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
