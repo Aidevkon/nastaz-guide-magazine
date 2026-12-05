@@ -66,47 +66,56 @@ const spotVenues = await Promise.all(
     </div>
   </section>
 
-  <section class="container-editorial -mt-6 md:-mt-8 relative z-10">
-    <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
-      <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-sm">
-        <div>
-          <dt class="eyebrow text-earth mb-1">Καλύτερη εποχή</dt>
-          <dd class="font-medium">{data.vibeCheck.bestSeason}</dd>
-        </div>
-        <div>
-          <dt class="eyebrow text-earth mb-1">Χρόνος ανάγνωσης</dt>
-          <dd class="font-medium">{data.readTime}</dd>
-        </div>
-        <div>
-          <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
-          <dd class="font-medium">{data.vibeCheck.idealFor.join(' · ')}</dd>
-        </div>
-        <div class="flex items-start">
-          <div>
-            <dt class="eyebrow text-earth mb-1">Κράτησέ το</dt>
-            <dd class="flex flex-wrap gap-2">
-              <SaveButton slug={guide.slug} title={data.title} subtitle={data.subtitle} coverImage={data.coverImage} />
-              {data.downloadable && (
-                <a href={data.downloadable.pdfPath} class="inline-flex items-center gap-1 text-xs text-earth hover:text-terracotta transition-colors" download>
-                  <span aria-hidden="true">⬇</span> PDF
-                </a>
-              )}
-            </dd>
+  <!-- ═══ ROADTRIP PILLS (Hiren Parmar → Atmosphere) ═══ -->
+  {(data.distance || data.driveTime) && (
+    <section class="container-editorial -mt-6 md:-mt-8 relative z-10">
+      <div class="flex flex-wrap gap-3 md:gap-4">
+        {data.distance && (
+          <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
+            <span class="eyebrow text-earth">Απόσταση</span>
+            <span class="font-serif text-lg font-bold text-ink">{data.distance}</span>
           </div>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  {data.vibeCheck.insiderWarning && (
-    <section class="container-editorial pt-8 md:pt-10">
-      <div class="border-l-2 border-terracotta pl-4 md:pl-6 text-sm md:text-base text-earth leading-relaxed">
-        <span class="font-semibold text-ink">Το ξέρει ο ντόπιος:</span> {data.vibeCheck.insiderWarning}
+        )}
+        {data.driveTime && (
+          <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
+            <span class="eyebrow text-earth">Οδήγηση</span>
+            <span class="font-serif text-lg font-bold text-ink">{data.driveTime}</span>
+          </div>
+        )}
       </div>
     </section>
   )}
 
-  <article class="container-editorial py-16 md:py-24">
+  <!-- ═══ VIBE CHECK (3 clean fields, no soundtrack) ═══ -->
+  <section class="container-editorial mt-10 md:mt-14">
+    <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
+      <div class="eyebrow text-terracotta mb-4">Vibe check</div>
+      <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 text-sm">
+        <div>
+          <dt class="eyebrow text-earth mb-1">Εποχή</dt>
+          <dd class="font-medium leading-relaxed">{data.vibeCheck.bestSeason}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
+          <dd class="font-medium leading-relaxed">{data.vibeCheck.idealFor.join(' · ')}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-earth mb-1">Tip</dt>
+          <dd class="font-medium leading-relaxed">{data.vibeCheck.insiderWarning}</dd>
+        </div>
+      </dl>
+      <div class="mt-6 pt-4 border-t border-earth/20 flex flex-wrap items-center gap-3 text-xs text-earth">
+        <SaveButton slug={guide.slug} title={data.title} subtitle={data.subtitle} coverImage={data.coverImage} />
+        {data.downloadable && (
+          <a href={data.downloadable.pdfPath} class="inline-flex items-center gap-1 hover:text-terracotta transition-colors" download>
+            <span aria-hidden="true">⬇</span> PDF
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <article class="container-editorial pt-12 md:pt-16 pb-16 md:pb-24">
     <div class="prose-editorial drop-cap">
       <Content />
     </div>

@@ -28,6 +28,8 @@ const issuesCollection = defineCollection({
     coverImage: z.string(),
     publishDate: z.coerce.date(),
     summary: z.string(),
+    /** Poetic distance shown under the editorial header (Hiren Parmar → Atmosphere only). */
+    poeticDistance: z.string().optional(),
   }),
 });
 
@@ -47,6 +49,9 @@ const guidesCollection = defineCollection({
     category: z.enum(['Χωριά', 'Πεζοπορία', 'Γαστρονομία', 'Πολιτισμός']),
     author: z.string(),
     readTime: z.string(),
+    /** Roadtrip pills (Hiren Parmar → Atmosphere). Optional. */
+    distance: z.string().optional(),
+    driveTime: z.string().optional(),
     coverImage: z.string(),
     featured: z.boolean().default(false),
     order: z.number().int().positive(),

@@ -7,6 +7,8 @@ notes: "Ιδανική για Σαββατοκύριακο χειμώνα ή κ�
 category: "Χωριά"
 author: "Nastaz Guide Editorial"
 readTime: "9 λεπτά"
+distance: "195 χλμ από Αθήνα"
+driveTime: "~2ώ 20λ"
 coverImage: "/images/vytina.jpg"
 featured: true
 order: 3

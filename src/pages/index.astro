@@ -10,41 +10,64 @@ if (!currentIssue) {
 }
 
 const issueNumber = String(currentIssue.data.number).padStart(2, '0');
+const MONTHS = ['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοέ','Δεκ'];
+const pub = currentIssue.data.publishDate;
+const issueDate = `${MONTHS[pub.getMonth()]} ${pub.getFullYear()}`;
 ---
 
 <BaseLayout
   title={`Nastaz Guide — Τεύχος ${issueNumber} · ${currentIssue.data.region}`}
   description={currentIssue.data.summary}
 >
-  <!-- ═══ COVER-ONLY HOME ═══
-       One issue = one cover. Never a list of chapters or venues here.
-       The reader opens the issue to reach the editorial letter and chapters. -->
-  <section class="relative">
-    <div class="relative min-h-[calc(100dvh-4rem)] md:aspect-[16/9] md:min-h-0 bg-sand overflow-hidden">
-      <img
-        src={currentIssue.data.coverImage}
-        alt=""
-        class="absolute inset-0 h-full w-full object-cover"
-        onerror="this.style.display='none'"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
+  <!-- ═══ COVER HOME (Saiham H. editorial layout) ═══
+       Above the card: issue metadata + permanent brand question «Πού μετά;»
+       Inside the card: the answer — the region name on the photograph.
+       One issue = one cover. Never a list of chapters or venues here. -->
+  <section class="relative pb-16 md:pb-24">
 
-      <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-16 md:pb-24 text-cream">
-        <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber}</div>
-        <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">
-          {currentIssue.data.region}
-        </h1>
-        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed mb-8">
-          {currentIssue.data.leadHook}
-        </p>
-        <a
-          href={`/issues/${issueNumber}/`}
-          class="group inline-flex items-center gap-3 self-start px-6 py-3 bg-cream text-ink rounded-sm hover:bg-cream/90 transition-colors"
-        >
-          <span class="eyebrow">Άνοιξε το τεύχος</span>
-          <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-        </a>
+    <!-- Top: meta row + brand question, on the page surface (not on the photo) -->
+    <div class="container-editorial pt-10 md:pt-14 pb-6 md:pb-8">
+      <div class="flex items-baseline justify-between gap-4 mb-6 md:mb-8">
+        <div class="eyebrow text-earth">Τεύχος {issueNumber}</div>
+        <div class="eyebrow text-earth/70">{issueDate}</div>
       </div>
+      <p class="font-serif text-3xl md:text-5xl lg:text-6xl font-bold leading-none text-ink tracking-tight">
+        Πού μετά;
+      </p>
     </div>
+
+    <!-- The card: full-bleed photograph with the region as its answer -->
+    <div class="container-editorial">
+      <a
+        href={`/issues/${issueNumber}/`}
+        class="group block relative overflow-hidden rounded-sm bg-sand"
+      >
+        <div class="relative aspect-[4/5] md:aspect-[16/10] overflow-hidden">
+          <img
+            src={currentIssue.data.coverImage}
+            alt=""
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent"></div>
+
+          <!-- Answer inside the card -->
+          <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-10 lg:p-14 text-cream">
+            <div class="eyebrow text-cream/80 mb-2 md:mb-3">Τεύχος {issueNumber} · Αφιέρωμα</div>
+            <h1 class="font-serif font-bold leading-none text-display mb-3 md:mb-4 max-w-3xl">
+              {currentIssue.data.region}
+            </h1>
+            <p class="text-lead text-cream/90 max-w-xl leading-relaxed mb-6 md:mb-8">
+              {currentIssue.data.leadHook}
+            </p>
+            <span class="inline-flex items-center gap-3 self-start px-5 py-3 bg-cream text-ink rounded-sm group-hover:bg-cream/90 transition-colors">
+              <span class="eyebrow">Άνοιξε το τεύχος</span>
+              <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+
   </section>
 </BaseLayout>
