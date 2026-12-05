@@ -20,6 +20,13 @@ const { guide } = Astro.props;
 const { Content } = await guide.render();
 const { data } = guide;
 
+// Back-link target: the parent issue's editorial page.
+const issues = await getCollection('issues');
+const parentIssue = issues.find((i) => i.slug === data.issue);
+const parentIssueNumber = parentIssue
+  ? String(parentIssue.data.number).padStart(2, '0')
+  : null;
+
 // Resolve each linkedBusiness reference into its venue microsite entry.
 const spotVenues = await Promise.all(
   data.curatedStops.map(async (stop) => {
@@ -43,6 +50,15 @@ const spotVenues = await Promise.all(
       />
       <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
+        {parentIssue && parentIssueNumber && (
+          <a
+            href={`/issues/${parentIssueNumber}/`}
+            class="eyebrow text-cream/70 hover:text-cream transition-colors mb-4 inline-flex items-center gap-2 self-start"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Τεύχος {parentIssueNumber}: {parentIssue.data.region}</span>
+          </a>
+        )}
         <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
         <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">{data.title}</h1>
         <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.leadHook}</p>

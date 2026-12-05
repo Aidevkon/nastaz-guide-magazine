@@ -36,7 +36,7 @@ curatedStops:
     note: "Πέντε χιλιόμετρα από το χωριό. Ιδανικό για ένα πρωινό περπάτημα πριν το μεσημεριανό τραπέζι."
 
 downloadable:
-  pdfPath: "/pdfs/vytina-trip-sheet.pdf"
+  pdfPath: "/pdfs/03-vytina-trip-sheet.pdf"
   teaserText: "Μονοσέλιδο cheat sheet με τις δύο στάσεις, τα πιάτα που δεν παραλείπεις, και QR για να το κρατήσεις στο κινητό."
 
 editorsClosing:
