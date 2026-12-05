@@ -21,7 +21,7 @@ const { Content } = await guide.render();
 const { data } = guide;
 ---
 
-<BaseLayout title={`${data.title} — Nastaz Guide Guide`} description={data.subtitle}>
+<BaseLayout title={`${data.title} — Nastaz Guide`} description={data.subtitle}>
   <section class="relative">
     <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
       <img src={data.coverImage} alt="" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
