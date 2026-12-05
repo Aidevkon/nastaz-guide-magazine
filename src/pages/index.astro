@@ -13,30 +13,35 @@ const issueNumber = String(currentIssue.data.number).padStart(2, '0');
 const MONTHS = ['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοέ','Δεκ'];
 const pub = currentIssue.data.publishDate;
 const issueDate = `${MONTHS[pub.getMonth()]} ${pub.getFullYear()}`;
+
+// Published guides of this issue — used only for the editorial index rows below the card.
+const publishedGuides = (await getCollection('guides', ({ data }) => !data.draft))
+  .filter((g) => g.data.issue === currentIssue.slug)
+  .sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout
   title={`Nastaz Guide — Τεύχος ${issueNumber} · ${currentIssue.data.region}`}
   description={currentIssue.data.summary}
 >
-  <!-- ═══ COVER HOME (Saiham H. editorial layout) ═══
-       Above the card: issue metadata + permanent brand question «Πού μετά;»
-       Inside the card: the answer — the region name on the photograph.
-       One issue = one cover. Never a list of chapters or venues here. -->
+  <!-- ═══ COVER HOME (WANDER / Saiham H. editorial layout) ═══
+       Above the card: metadata row + permanent brand question.
+       Inside the card: NO. badge, region headline, subtitle, corner arrow.
+       Below the card: numbered editorial index rows. -->
   <section class="relative pb-16 md:pb-24">
 
-    <!-- Top: meta row + brand question, on the page surface (not on the photo) -->
+    <!-- Top: meta row + brand question, on the page surface -->
     <div class="container-editorial pt-10 md:pt-14 pb-6 md:pb-8">
-      <div class="flex items-baseline justify-between gap-4 mb-6 md:mb-8">
+      <div class="flex items-baseline justify-between gap-4 mb-5 md:mb-7">
         <div class="eyebrow text-earth">Τεύχος {issueNumber}</div>
         <div class="eyebrow text-earth/70">{issueDate}</div>
       </div>
-      <p class="font-serif text-3xl md:text-5xl lg:text-6xl font-bold leading-none text-ink tracking-tight">
-        Πού μετά;
-      </p>
+      <h2 class="font-display font-extrabold uppercase text-display-cond tracking-tight leading-[0.95]">
+        <span class="text-ink">Πού</span> <span class="text-terracotta">πάμε</span><span class="text-ink">;</span>
+      </h2>
     </div>
 
-    <!-- The card: full-bleed photograph with the region as its answer -->
+    <!-- The card -->
     <div class="container-editorial">
       <a
         href={`/issues/${issueNumber}/`}
@@ -46,27 +51,88 @@ const issueDate = `${MONTHS[pub.getMonth()]} ${pub.getFullYear()}`;
           <img
             src={currentIssue.data.coverImage}
             alt=""
-            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+            class="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.02] sepia-[.12] contrast-[1.05]"
             onerror="this.style.display='none'"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-transparent"></div>
+          <!-- Dark bottom gradient for legibility -->
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
+
+          <!-- NO. badge — top-left, terracotta -->
+          <div class="absolute top-4 left-4 md:top-6 md:left-6">
+            <span class="inline-block bg-terracotta text-cream font-display font-semibold text-xs tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm">
+              NO. {issueNumber}
+            </span>
+          </div>
 
           <!-- Answer inside the card -->
-          <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-10 lg:p-14 text-cream">
-            <div class="eyebrow text-cream/80 mb-2 md:mb-3">Τεύχος {issueNumber} · Αφιέρωμα</div>
-            <h1 class="font-serif font-bold leading-none text-display mb-3 md:mb-4 max-w-3xl">
+          <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-10 lg:p-12 text-cream">
+            <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-3xl !text-cream">
               {currentIssue.data.region}
             </h1>
-            <p class="text-lead text-cream/90 max-w-xl leading-relaxed mb-6 md:mb-8">
-              {currentIssue.data.leadHook}
+            <p class="text-base md:text-lg text-cream/85 max-w-md leading-snug mb-0">
+              {currentIssue.data.summary}
             </p>
-            <span class="inline-flex items-center gap-3 self-start px-5 py-3 bg-cream text-ink rounded-sm group-hover:bg-cream/90 transition-colors">
-              <span class="eyebrow">Άνοιξε το τεύχος</span>
-              <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+          </div>
+
+          <!-- Corner round arrow — bottom right -->
+          <div class="absolute bottom-4 right-4 md:bottom-6 md:right-6">
+            <span class="inline-flex w-11 h-11 items-center justify-center rounded-full bg-terracotta text-cream group-hover:bg-[#962812] transition-transform duration-300 group-hover:rotate-45">
+              <span class="text-base leading-none" aria-hidden="true">↗</span>
             </span>
           </div>
         </div>
       </a>
+    </div>
+
+    <!-- ═══ EDITORIAL INDEX ROWS ═══
+         Two hairline rows, exactly like the WANDER index.
+         (More rows appear as more chapters open.) -->
+    <div class="container-editorial mt-10 md:mt-12">
+      <ol class="border-t border-stone">
+
+        <!-- 01 — Editorial letter -->
+        <li class="border-b border-stone">
+          <a
+            href={`/issues/${issueNumber}/`}
+            class="group flex items-baseline gap-4 md:gap-6 py-5 md:py-6 hover:bg-sand/40 transition-colors"
+          >
+            <span class="font-display font-bold text-sm md:text-base text-terracotta w-8 shrink-0">01</span>
+            <span class="flex-1 min-w-0">
+              <span class="block font-serif text-lg md:text-2xl font-bold text-ink group-hover:text-terracotta transition-colors leading-tight">
+                Σημείωμα του Τεύχους
+              </span>
+              <span class="block text-sm md:text-base text-earth/80 mt-0.5 leading-snug">
+                Γιατί η {currentIssue.data.region}
+              </span>
+            </span>
+            <span class="font-display text-base text-earth/40 group-hover:text-terracotta transition-colors" aria-hidden="true">↗</span>
+          </a>
+        </li>
+
+        <!-- 02..N — Published guides -->
+        {publishedGuides.map((g, i) => (
+          <li class="border-b border-stone">
+            <a
+              href={`/guides/${g.slug}/`}
+              class="group flex items-baseline gap-4 md:gap-6 py-5 md:py-6 hover:bg-sand/40 transition-colors"
+            >
+              <span class="font-display font-bold text-sm md:text-base text-terracotta w-8 shrink-0">
+                {String(i + 2).padStart(2, '0')}
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-serif text-lg md:text-2xl font-bold text-ink group-hover:text-terracotta transition-colors leading-tight">
+                  {g.data.title.split(':')[0]}
+                </span>
+                <span class="block text-sm md:text-base text-earth/80 mt-0.5 leading-snug">
+                  {g.data.subtitle}
+                </span>
+              </span>
+              <span class="font-display text-base text-earth/40 group-hover:text-terracotta transition-colors" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+
+      </ol>
     </div>
 
   </section>

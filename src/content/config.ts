@@ -74,6 +74,13 @@ const guidesCollection = defineCollection({
           note: z.string(),
           /** Zod-validated reference into the venues registry (optional). */
           linkedBusiness: reference('venues').optional(),
+          /** Location for non-venue stops (nature, landmarks) — opens Google Maps. */
+          coordinates: z
+            .object({
+              lat: z.number(),
+              lng: z.number(),
+            })
+            .optional(),
         })
       )
       .default([]),

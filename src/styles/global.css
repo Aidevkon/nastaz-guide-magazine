@@ -4,12 +4,14 @@
 
 /* ─── Palette as CSS vars (parity with Tailwind) ─── */
 :root {
-  --cream:    #E5DFD1;
-  --sand:     #CDC7B8;
-  --ink:      #070606;
-  --earth:    #53403E;
+  --paper:      #EAE4D7;   /* page surface — warm stone, breathing */
+  --cream:      #FAF8F2;   /* card surface & in-card type */
+  --sand:       #E5DFD1;   /* editorial boxes */
+  --stone:      #CDC7B8;   /* hairline rules */
+  --ink:        #070606;
+  --earth:      #53403E;
   --terracotta: #B23117;
-  --slate:    #7A8C98;
+  --slate:      #7A8C98;
 }
 
 @layer base {
@@ -20,7 +22,7 @@
   }
 
   body {
-    background: var(--cream);
+    background: var(--paper);
     color: var(--ink);
     font-family: theme('fontFamily.sans');
     font-size: 1rem;

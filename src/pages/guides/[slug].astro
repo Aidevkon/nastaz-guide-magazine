@@ -48,7 +48,7 @@ const spotVenues = await Promise.all(
         class="absolute inset-0 h-full w-full object-cover cursor-zoom-in"
         onerror="this.style.display='none'"
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
         {parentIssue && parentIssueNumber && (
           <a
@@ -60,7 +60,7 @@ const spotVenues = await Promise.all(
           </a>
         )}
         <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
-        <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">{data.title}</h1>
+        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-4 max-w-4xl !text-[#FAF8F2]">{data.title}</h1>
         <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.leadHook}</p>
       </div>
     </div>
@@ -133,6 +133,7 @@ const spotVenues = await Promise.all(
               category={stop.category}
               note={stop.note}
               micrositeUrl={venue?.data.micrositeUrl}
+              coordinates={stop.coordinates}
             />
           ))}
         </div>
@@ -150,7 +151,7 @@ const spotVenues = await Promise.all(
         {data.editorsClosing.wineChoice && (
           <div class="border-t border-cream/20 pt-4 mt-4">
             <div class="eyebrow text-cream/60 mb-2">Στο ποτήρι</div>
-            <p class="text-cream/90 leading-relaxed">{data.editorsClosing.wineChoice}</p>
+            <p class="font-serif text-xl md:text-2xl leading-snug text-cream/90">{data.editorsClosing.wineChoice}</p>
           </div>
         )}
       </div>

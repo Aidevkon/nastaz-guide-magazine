@@ -39,7 +39,7 @@ const firstGuide = sorted[0];
         class="absolute inset-0 h-full w-full object-cover"
         onerror="this.style.display='none'"
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
 
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
         <a
@@ -49,8 +49,8 @@ const firstGuide = sorted[0];
           <span aria-hidden="true">←</span>
           <span>Εξώφυλλο</span>
         </a>
-        <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber}</div>
-        <h1 class="font-serif font-bold leading-none text-display mb-3 max-w-4xl">
+        <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber} · {issue.data.region}</div>
+        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-4xl !text-[#FAF8F2]">
           {issue.data.region}
         </h1>
         <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">
