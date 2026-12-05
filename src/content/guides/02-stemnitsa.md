@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Στεμνίτσα"
 subtitle: "Το χωριό των χρυσοχόων και των πέτρινων σπιτιών"
 category: "Χωριά"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "7 λεπτά"
 bestSeason: "Όλο τον χρόνο"
 idealFor: ["Αρχιτεκτονική", "Ζευγάρια", "Χειμώνας"]

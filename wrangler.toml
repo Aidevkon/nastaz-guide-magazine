@@ -1,9 +1,9 @@
 # Cloudflare Workers with Static Assets
-# Serves tinekanes-magazine/dist/ as the editorial magazine.
+# Serves nastaz-guide-magazine/dist/ as the editorial magazine.
 # Deploy: npx wrangler deploy
 # Local:  npx wrangler dev
 
-name = "tinekanes-magazine"
+name = "nastaz-guide-magazine"
 compatibility_date = "2026-12-01"
 
 [assets]

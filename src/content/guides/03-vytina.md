@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Βυτίνα"
 subtitle: "Ελάτη, ελάφια και το καλύτερο τραπέζι του Μαινάλου"
 category: "Χωριά"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "9 λεπτά"
 bestSeason: "Χειμώνας · Καλοκαίρι"
 idealFor: ["Οικογένειες", "Φαγητό", "Φύση"]

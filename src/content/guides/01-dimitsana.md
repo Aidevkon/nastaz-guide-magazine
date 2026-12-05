@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Δημητσάνα"
 subtitle: "Το χωριό που έφτιαχνε μπαρούτι για την Επανάσταση"
 category: "Χωριά"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "8 λεπτά"
 bestSeason: "Άνοιξη · Φθινόπωρο"
 idealFor: ["Ιστορία", "Οικογένειες", "Μοναστήρια"]

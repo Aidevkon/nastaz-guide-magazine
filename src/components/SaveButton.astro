@@ -30,7 +30,7 @@ const { slug, title, coverImage, subtitle } = Astro.props;
     savedAt: string;
   }
 
-  const STORAGE_KEY = 'tinekanes:saved';
+  const STORAGE_KEY = 'nastaz-guide:saved';
 
   function getSaved(): SavedItem[] {
     try {
@@ -42,7 +42,7 @@ const { slug, title, coverImage, subtitle } = Astro.props;
 
   function setSaved(items: SavedItem[]) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    document.dispatchEvent(new CustomEvent('tinekanes:saved-changed'));
+    document.dispatchEvent(new CustomEvent('nastaz-guide:saved-changed'));
   }
 
   function updateButton(btn: HTMLButtonElement) {

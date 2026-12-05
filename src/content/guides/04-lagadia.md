@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Λαγκάδια"
 subtitle: "Το χωριό των μαστόρων της πέτρας"
 category: "Χωριά"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "6 λεπτά"
 bestSeason: "Άνοιξη · Καλοκαίρι"
 idealFor: ["Αρχιτεκτονική", "Ησυχία", "Περπάτημα"]

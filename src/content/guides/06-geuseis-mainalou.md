@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Γεύσεις Μαινάλου"
 subtitle: "Τρούφα, κόκορας, τυρί — τα τρία πράγματα που κάνουν αυτόν τον τόπο"
 category: "Γαστρονομία"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "7 λεπτά"
 bestSeason: "Όλο τον χρόνο"
 idealFor: ["Φαγητό", "Τοπικά προϊόντα", "Γεύση"]

@@ -3,7 +3,7 @@ issue: "01-orini-arkadia"
 title: "Menalon Trail"
 subtitle: "75 χιλιόμετρα από χωριό σε χωριό"
 category: "Πεζοπορία"
-author: "Tinekanes Editorial"
+author: "Nastaz Guide Editorial"
 readTime: "10 λεπτά"
 bestSeason: "Άνοιξη · Φθινόπωρο"
 idealFor: ["Πεζοπορία", "Φύση", "Περιπέτεια"]

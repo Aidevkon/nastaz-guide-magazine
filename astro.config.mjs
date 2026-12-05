@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://tinekanes-magazine.akntinidis.workers.dev',
+  site: 'https://nastaz-guide-magazine.akntinidis.workers.dev',
   integrations: [tailwind({ applyBaseStyles: false }), sitemap()],
   output: 'static',
   build: { inlineStylesheets: 'auto' },
