@@ -1,0 +1,102 @@
+---
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  // Print pages exist for guides that expose a downloadable PDF.
+  const guides = await getCollection('guides', (g) => !g.data.draft && Boolean(g.data.downloadable));
+  return guides.map((g) => ({
+    params: { slug: g.slug },
+    props: { guide: g },
+  }));
+}
+
+interface Props {
+  guide: CollectionEntry<'guides'>;
+}
+
+const { guide } = Astro.props;
+const { Content } = await guide.render();
+const { data } = guide;
+
+const spotVenues = await Promise.all(
+  data.curatedStops.map(async (stop) => {
+    if (!stop.linkedBusiness) return { stop, venue: null };
+    const venue = await getEntry(stop.linkedBusiness);
+    return { stop, venue };
+  })
+);
+---
+
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>{data.title} — Trip Sheet · Nastaz Guide</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm 16mm 18mm 16mm;
+      }
+      html, body { background: #E5DFD1; color: #070606; }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 11pt;
+        line-height: 1.5;
+        margin: 0;
+      }
+      h1, h2, h3 { font-family: 'Lora', Georgia, serif; margin: 0; }
+      h1 { font-size: 26pt; line-height: 1.05; margin-bottom: 6pt; }
+      h2 { font-size: 14pt; margin-top: 18pt; margin-bottom: 6pt; }
+      h3 { font-size: 12pt; margin-bottom: 3pt; }
+      .kicker { font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: #B23117; margin-bottom: 4pt; }
+      .lead { font-size: 12pt; line-height: 1.45; margin: 8pt 0 14pt; }
+      .warning { border-left: 2pt solid #B23117; padding-left: 8pt; margin: 10pt 0; font-size: 10pt; }
+      .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin-top: 6pt; }
+      .stop { border: 0.5pt solid rgba(7,6,6,0.18); padding: 8pt; break-inside: avoid; }
+      .stop .cat { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #B23117; }
+      .stop p { font-size: 9.5pt; margin: 3pt 0 0; }
+      .qr { float: right; margin: 0 0 8pt 12pt; }
+      .closing { border-top: 0.5pt solid rgba(7,6,6,0.2); margin-top: 16pt; padding-top: 8pt; }
+      .closing .e { font-family: 'Lora', Georgia, serif; font-size: 11.5pt; font-style: italic; }
+      .closing .w { font-size: 10pt; margin-top: 4pt; }
+      footer { margin-top: 14pt; font-size: 8pt; color: rgba(7,6,6,0.6); text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div class="kicker">Nastaz Guide · Τεύχος 01 · {data.category}</div>
+    <h1>{data.title}</h1>
+    <p class="lead">{data.leadHook}</p>
+
+    <!-- QR placeholder: the build script will inline an SVG QR here. -->
+    <div class="qr" data-qr-url={`https://nastaz-guide-magazine.akntinidis.workers.dev/guides/${data.slug ?? guide.slug}/`}></div>
+
+    {data.vibeCheck.insiderWarning && (
+      <div class="warning"><strong>Το ξέρει ο ντόπιος:</strong> {data.vibeCheck.insiderWarning}</div>
+    )}
+
+    <h2>Οι στάσεις</h2>
+    <div class="stops">
+      {spotVenues.map(({ stop, venue }) => (
+        <div class="stop">
+          <div class="cat">{stop.category}</div>
+          <h3>{stop.name}</h3>
+          <p>{stop.note}</p>
+          {venue && <p><small>{venue.data.micrositeUrl}</small></p>}
+        </div>
+      ))}
+    </div>
+
+    {data.editorsClosing && (
+      <div class="closing">
+        <div class="e">{data.editorsClosing.editorsChoice}</div>
+        {data.editorsClosing.wineChoice && (
+          <div class="w"><strong>Στο ποτήρι:</strong> {data.editorsClosing.wineChoice}</div>
+        )}
+      </div>
+    )}
+
+    <footer>Nastaz Guide · nastaz-guide-magazine.akntinidis.workers.dev</footer>
+  </body>
+</html>

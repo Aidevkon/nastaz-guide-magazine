@@ -1,11 +1,11 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SpotCard from '@/components/SpotCard.astro';
 import SaveButton from '@/components/SaveButton.astro';
 
 export async function getStaticPaths() {
-  const guides = await getCollection('guides');
+  const guides = await getCollection('guides', (g) => !g.data.draft);
   return guides.map((g) => ({
     params: { slug: g.slug },
     props: { guide: g },
@@ -19,6 +19,15 @@ interface Props {
 const { guide } = Astro.props;
 const { Content } = await guide.render();
 const { data } = guide;
+
+// Resolve each linkedBusiness reference into its venue microsite entry.
+const spotVenues = await Promise.all(
+  data.curatedStops.map(async (stop) => {
+    if (!stop.linkedBusiness) return { stop, venue: null };
+    const venue = await getEntry(stop.linkedBusiness);
+    return { stop, venue };
+  })
+);
 ---
 
 <BaseLayout title={`${data.title} — Nastaz Guide`} description={data.subtitle}>
@@ -29,7 +38,7 @@ const { data } = guide;
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
         <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
         <h1 class="font-serif font-bold leading-none text-display mb-4 max-w-4xl">{data.title}</h1>
-        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.subtitle}</p>
+        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.leadHook}</p>
       </div>
     </div>
   </section>
@@ -39,7 +48,7 @@ const { data } = guide;
       <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 text-sm">
         <div>
           <dt class="eyebrow text-earth mb-1">Καλύτερη εποχή</dt>
-          <dd class="font-medium">{data.bestSeason}</dd>
+          <dd class="font-medium">{data.vibeCheck.bestSeason}</dd>
         </div>
         <div>
           <dt class="eyebrow text-earth mb-1">Χρόνος ανάγνωσης</dt>
@@ -47,13 +56,18 @@ const { data } = guide;
         </div>
         <div>
           <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
-          <dd class="font-medium">{data.idealFor.join(' · ')}</dd>
+          <dd class="font-medium">{data.vibeCheck.idealFor.join(' · ')}</dd>
         </div>
         <div class="flex items-start">
           <div>
             <dt class="eyebrow text-earth mb-1">Κράτησέ το</dt>
-            <dd>
+            <dd class="flex flex-wrap gap-2">
               <SaveButton slug={guide.slug} title={data.title} subtitle={data.subtitle} coverImage={data.coverImage} />
+              {data.downloadable && (
+                <a href={data.downloadable.pdfPath} class="inline-flex items-center gap-1 text-xs text-earth hover:text-terracotta transition-colors" download>
+                  <span aria-hidden="true">⬇</span> PDF
+                </a>
+              )}
             </dd>
           </div>
         </div>
@@ -61,22 +75,52 @@ const { data } = guide;
     </div>
   </section>
 
+  {data.vibeCheck.insiderWarning && (
+    <section class="container-editorial pt-8 md:pt-10">
+      <div class="border-l-2 border-terracotta pl-4 md:pl-6 text-sm md:text-base text-earth leading-relaxed">
+        <span class="font-semibold text-ink">Το ξέρει ο ντόπιος:</span> {data.vibeCheck.insiderWarning}
+      </div>
+    </section>
+  )}
+
   <article class="container-editorial py-16 md:py-24">
     <div class="prose-editorial drop-cap">
       <Content />
     </div>
   </article>
 
-  {data.spots.length > 0 && (
+  {spotVenues.length > 0 && (
     <section class="container-editorial pb-16 md:pb-24">
       <div class="border-t border-earth/20 pt-12">
         <div class="eyebrow text-terracotta mb-3">Στάσεις</div>
         <h2 class="font-serif text-3xl md:text-4xl font-bold mb-8">Τι να δεις, πού να φας</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          {data.spots.map((spot) => (
-            <SpotCard name={spot.name} category={spot.category} note={spot.note} venueSlug={spot.venueSlug} lat={spot.lat} lng={spot.lng} />
+          {spotVenues.map(({ stop, venue }) => (
+            <SpotCard
+              name={stop.name}
+              category={stop.category}
+              note={stop.note}
+              micrositeUrl={venue?.data.micrositeUrl}
+            />
           ))}
         </div>
+      </div>
+    </section>
+  )}
+
+  {data.editorsClosing && (
+    <section class="container-editorial pb-16 md:pb-24">
+      <div class="bg-ink text-cream rounded-sm p-8 md:p-12 max-w-3xl">
+        <div class="eyebrow text-cream/70 mb-4">Επίλογος σύνταξης</div>
+        <p class="font-serif text-xl md:text-2xl leading-snug mb-6">
+          {data.editorsClosing.editorsChoice}
+        </p>
+        {data.editorsClosing.wineChoice && (
+          <div class="border-t border-cream/20 pt-4 mt-4">
+            <div class="eyebrow text-cream/60 mb-2">Στο ποτήρι</div>
+            <p class="text-cream/90 leading-relaxed">{data.editorsClosing.wineChoice}</p>
+          </div>
+        )}
       </div>
     </section>
   )}

@@ -8,7 +8,7 @@ A venue (taverna, hotel, activity) is *never* primary content. It appears only a
 See also:
 - `/a0/usr/workdir/site-pipeline/ADR-002-issue-model.md` — the canonical issue model
 - `/a0/usr/workdir/site-pipeline/nastaz-guide-brand.md` — colors, fonts, voice
-- `/a0/usr/workdir/nastaz-guide.promptinclude.md` — durable structure lock
+- `/a0/usr/workdir/nastaz-guide.promptinclude.md` — durable structure lock (auto-injected)
 
 ## Content hierarchy
 ```
@@ -21,7 +21,8 @@ Issue > Guide > Spot (spot → external venue microsite)
 |---|---|
 | `/` | **Home — one issue cover.** Not a venue list. |
 | `/issues/<issue-slug>/` | **Issue contents** — chapter cards for guides. |
-| `/guides/<guide-slug>/` | **Guide editorial** — body + inline spot sections. |
+| `/guides/<guide-slug>/` | **Guide editorial** — body + inline spot sections + editorsClosing. |
+| `/guides/<guide-slug>/print/` | **Trip sheet (A4)** — `noindex`, sitemap-excluded, PDF source. |
 | `/saved/` | Saved trips (localStorage only). |
 | `/issues/` | All issues (archive). |
 
@@ -29,38 +30,77 @@ Issue > Guide > Spot (spot → external venue microsite)
 
 Configured in `src/content/config.ts`.
 
-### `issues`
-- `number` (integer)
-- `region` (string)
-- `subtitle` (string)
-- `coverImage` (image)
-- `summary` (string)
-- `leadHook` (string) — sensory hook, 2 sentences max
-- `notes` (string, optional) — editor's note
+### `issues` (type: content)
+| Field | Type | Required |
+|---|---|---|
+| `number` | integer > 0 | ✅ |
+| `region` | string | ✅ |
+| `subtitle` | string | ✅ |
+| `leadHook` | string | ✅ |
+| `notes` | string | optional |
+| `coverImage` | string (path) | ✅ |
+| `publishDate` | date (coerced) | ✅ |
+| `summary` | string | ✅ |
 
-### `guides`
-- `kicker` (string) — e.g. «WEEKEND ESCAPE»
-- `title` (string)
-- `category` (string) — from taxonomy
-- `leadHook` (string) — in medias res, 2 sentences max
-- `coverImage` (image)
-- `summary` (string)
-- `vibeCheck` (object) — bestSeason, idealFor[], insiderWarning
-- `curatedStops` (array) — `spotTitle`, `story`, `mustTry`, `linkedBusinessSlug`
-- `downloadable` (object, optional) — `pdfPath`, `teaserText`
-- `draft` (boolean, default false)
+### `guides` (type: content)
+| Field | Type | Required |
+|---|---|---|
+| `issue` | string (issue slug) | ✅ |
+| `title` | string | ✅ |
+| `subtitle` | string | ✅ |
+| `leadHook` | string (in medias res) | ✅ |
+| `notes` | string | optional |
+| `category` | enum `Χωριά\|Πεζοπορία\|Γαστρονομία\|Πολιτισμός` | ✅ |
+| `author` | string | ✅ |
+| `readTime` | string | ✅ |
+| `coverImage` | string (path) | ✅ |
+| `featured` | boolean (default false) | optional |
+| `order` | integer > 0 | ✅ |
+| `draft` | boolean (default false) | optional |
+| `vibeCheck.bestSeason` | string | ✅ |
+| `vibeCheck.idealFor` | string[] | ✅ |
+| `vibeCheck.insiderWarning` | string | ✅ |
+| `curatedStops[]` | array of `{ name, category, note, linkedBusiness? }` | ✅ (may be empty) |
+| `curatedStops[].linkedBusiness` | Zod `reference('venues')` | optional |
+| `downloadable.pdfPath` | string (e.g. `/pdfs/vytina-trip-sheet.pdf`) | optional |
+| `downloadable.teaserText` | string | optional |
+| `editorsClosing.editorsChoice` | string | optional |
+| `editorsClosing.wineChoice` | string | optional |
 
-See `/a0/usr/workdir/site-pipeline/guide.schema.json` for the JSON Schema equivalent.
+### `venues` (type: data, JSON)
+A minimal registry mirroring the venue microsites in `site-pipeline`. **Not a source of truth.** Exists so that `linkedBusiness: reference('venues')` can Zod-validate that the slug exists.
 
-## Anti-Wikipedia writing rules
+| Field | Type | Required |
+|---|---|---|
+| `slug` | string (matches the JSON filename) | ✅ |
+| `displayName` | string | ✅ |
+| `micrositeUrl` | string (URL) | ✅ |
 
-1. **In medias res** — start with a scene, not a definition.
-2. **Show, don't tell** — concrete over adjective. «Ο Κώστας κόβει το τυρί» όχι «φιλόξενη ατμόσφαιρα».
-3. **Natural hyperlinks** — link to spots, don't try to contain everything inline.
+Files: `src/content/venues/<slug>.json`. A stop with `linkedBusiness: ipaliabytina` resolves to `src/content/venues/ipaliabytina.json`, and the guide page reads `venue.data.micrositeUrl` from there.
 
-These live in:
-- `src/content/guides/_template.md` (inline reference for authors)
-- `skills/editorial-writing/SKILL.md` (loaded on demand)
+**Adding a venue:** drop a new `<slug>.json` under `src/content/venues/` and reference it in a stop. **Never** copy venue page data into the magazine repo.
+
+## Anti-Wikipedia writing rules (voice standard)
+
+The voice is **Andro.gr + Kinfolk**: cultivated, experiential, opinionated, detail-driven, food-and-wine literate, ZERO tourist clichés. This is a contract, not a style preference.
+
+1. **In medias res** — open on a scene, a gesture, a small noise. Never a definition.
+   - ❌ «Η Βυτίνα είναι ένα γραφικό χωριό της Αρκαδίας…»
+   - ✅ «Το πρώτο πράγμα που θυμάσαι δεν είναι το χωριό. Είναι η σιωπή ενός ελατοδάσους στις δέκα το πρωί.»
+2. **Show, don't tell** — concrete over adjective. A name beats a description.
+   - ❌ «φιλόξενη ατμόσφαιρα» / «μοναδική εμπειρία» / «κρυμμένο διαμάντι» / «must-see»
+   - ✅ «Ο κόκορας με τις χυλοπίτες σιγοβράζει, παίρνει χρόνο, δεν βιάζεται.»
+3. **Opinion allowed, ads not** — the editor is a guest with taste, not a PR team.
+4. **Banned phrases** — «μοναδική εμπειρία», «κρυμμένο διαμάντι», «must-see», «μαγευτικό», «παραδοσιακή φιλοξενία», «ταξίδι στις γεύσεις», «απόδραση από την καθημερινότητα», «ένα με το τοπίο», «καρτ-ποστάλ», «πνιγμένο στο πράσινο».
+5. **One specific detail per paragraph** — a name, a season, a wine, a village, a number.
+6. **Food writing is sensory but not florid** — no «έκρηξη γεύσεων» or «γαστρονομικό ταξίδι».
+7. **No superlative inflation** — «ένα από τα καλύτερα» beats «το καλύτερο».
+8. **Negative space** — say less than you know. A guide is a curated silence, not a directory.
+
+These rules live in:
+- `/a0/usr/workdir/nastaz-guide.promptinclude.md` (always-on, auto-injected)
+- this file (`AGENTS.md`)
+- the voice of the guides themselves in `src/content/guides/`
 
 ## Allowed components
 
@@ -70,13 +110,8 @@ These live in:
 | `TopBar.astro` | Brand + primary nav |
 | `Footer.astro` | Brand + issue links + legal |
 | `ChapterCard.astro` | Guides inside issue contents (NOT venues) |
-| `SpotSection.astro` | Anchored spots inside a guide (`#spot-<n>`) |
-| `VibeCheckBox.astro` | Season / ideal-for / insider warning |
-| `PhotoLightbox.astro` | Native `<dialog>` photo zoom |
+| `SpotCard.astro` | Spot card inside a guide, optional microsite CTA |
 | `SaveButton.astro` | localStorage save toggle |
-| `SaveTripModal.astro` | Native `<dialog>` trip-name picker |
-| `DownloadGuideButton.astro` | Fetch `/guides/<slug>.pdf` |
-| `IssueCover.astro` | Home hero card for the single issue |
 
 ## Forbidden patterns (hard veto)
 
@@ -95,12 +130,16 @@ These live in:
 
 No other modals. No filter modals. No «quick view» modals.
 
-## Pilot scope (Issue 01)
+## PDF pipeline (manual, not in CI)
 
-- **1 full guide:** Βυτίνα
-- **5 draft guides** (`draft: true`) — invisible to build, sitemap, RSS
-- **2 spot → microsite links:** `paradosiaki-taverna-pantelis`, `ipaliabytina`
-- **No other venues or regions** until the pilot ships.
+Playwright is installed **globally**, not as a project dependency, so the Cloudflare build stays light.
+
+- **Print route:** `/guides/<slug>/print/` — pure A4 HTML, `noindex`, sitemap-excluded.
+- **Generator:** `scripts/generate-pdfs.mjs` — builds, starts `astro preview`, uses Playwright to render each `/print/` page to A4 PDF.
+- **Output:** `public/pdfs/<slug>-trip-sheet.pdf` (committed).
+- **Run:** `npm run pdf` — uses `NODE_PATH=$(npm root -g)` so Playwright resolves.
+- **When to run:** after editing a guide with `downloadable:`. Review the PDF locally before committing.
+- **The PDF is generated from `curatedStops` and `editorsClosing`** — never from duplicated print-only data.
 
 ## Stack
 

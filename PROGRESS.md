@@ -5,55 +5,65 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Phase 1 — Pilot Issue 01: Βυτίνα.**
+**Phase 2 — Pilot Issue 01: Βυτίνα is shippable locally.**
 
-The editorial structure is locked (Issue > Guide > Spot → microsite). The build
-is green (9 pages). Real photos from Wikimedia Commons are in `public/images/`.
-The rename from the placeholder «Tinekanes» to «Nastaz Guide» is complete.
+The editorial structure is locked (Issue > Guide > Spot → microsite). The schema
+is locked (see `src/content/config.ts`). Βυτίνα is rewritten in the
+Andro.gr + Kinfolk voice with all new schema fields. The PDF trip-sheet pipeline
+is live (manual, Playwright global). GitHub repo renamed to
+`nastaz-guide-magazine`.
 
-What is **not yet done** before the pilot is honestly shippable:
+What is **not yet done** before the pilot is publicly shippable:
 
-1. The 6 guides still use the *old* schema (no `kicker`, no `leadHook`, no
-   `vibeCheck`, no `curatedStops`, no `downloadable`). The schema update and
-the rewrite of Βυτίνα to the new shape are the next work item.
-2. The 5 non-Βυτίνα guides have not been flipped to `draft: true` yet.
-3. No photo lightbox, no save-to-trip modal, no PDF generation.
-4. Cloudflare deploy is wired to the *old* GitHub repo name; the remote still
-   lives at `Aidevkon/tinekanes-magazine`.
+1. Cloudflare deploy under the new repo name (Connect to Git in the dashboard).
+2. Photo lightbox + save-to-trip modal (native `<dialog>`, zero JS framework).
+3. Real commissioned photography (currently Wikimedia Commons, CC-BY-SA).
+
+## Session A decisions (locked, durable)
+
+| # | Decision |
+|---|---|
+| 1α | PDF + HTML — print route `/guides/[slug]/print/` + `public/pdfs/` |
+| 1β | Manual pre-build script (`npm run pdf`, Playwright global, not on Cloudflare build) |
+| 1γ | Cheat-sheet (trip sheet, A4, from `curatedStops` + `editorsClosing`) |
+| 2 | Issue-level: `leadHook` + `notes` |
+| 3 | `linkedBusiness: reference('venues')` — Zod-validated slug |
+| 4 | `vibeCheck`: 3 fields (`bestSeason`, `idealFor[]`, `insiderWarning`) — no `soundtrack` |
+| 5 | Anti-Wikipedia rules in promptinclude + AGENTS.md |
+| + | `editorsClosing: { editorsChoice, wineChoice? }` — editorial sign-off box |
 
 ## Done
 
 | Phase | Outcome | Commit(s) |
 |---|---|---|
 | 0 | Astro 5 + Tailwind + content collections; 9-page editorial build | — |
-| 0 | Issue 01 «Ορεινή Αρκαδία» — 6 guides (Dimitsana, Stemnitsa, Vytina, Lagadia, Menalon, Geuseis) with real Greek editorial | `d4e4a0b` |
-| 0 | Real photography from Wikimedia Commons (CC-BY-SA) replacing placeholder SVGs | `d4e4a0b` |
-| 0 | Issue-first structure lock — ADR-002 in `site-pipeline/`, promptinclude at `/a0/usr/workdir/nastaz-guide.promptinclude.md`, `AGENTS.md` in this repo | `e309f99` |
-| 0 | Rename «Tinekanes» → «Nastaz Guide» across the project; fix duplicated «Guide» in titles after sed | `e309f99`, `ea3b220` |
+| 0 | Issue 01 «Ορεινή Αρκαδία» — 6 guides with real Greek editorial | `d4e4a0b` |
+| 0 | Real photography from Wikimedia Commons (CC-BY-SA) | `d4e4a0b` |
+| 0 | Issue-first structure lock — ADR-002, promptinclude, `AGENTS.md` | `e309f99` |
+| 0 | Rename «Tinekanes» → «Nastaz Guide» | `e309f99`, `ea3b220` |
+| 1 | Lock-in files: promptinclude + `AGENTS.md` (structure lock) | `e309f99` |
+| 2 | GitHub repo rename → `Aidevkon/nastaz-guide-magazine` | (gh rename, no commit) |
+| 2 | New Zod schema: `venues` collection, `leadHook`, `notes`, `vibeCheck` (3), `curatedStops[].linkedBusiness`, `downloadable`, `editorsClosing` | *(this commit)* |
+| 2 | Βυτίνα rewrite in Andro.gr + Kinfolk voice; `editorsClosing` recommends Μαντινεία | *(this commit)* |
+| 2 | 5 non-Βυτίνα guides flipped to `draft: true` (invisible from build) | *(this commit)* |
+| 2 | Print route `/guides/03-vytina/print/` with `noindex` + sitemap exclude | *(this commit)* |
+| 2 | PDF pipeline: `scripts/generate-pdfs.mjs` + `npm run pdf` (Playwright global) | *(this commit)* |
+| 2 | First PDF: `public/pdfs/03-vytina-trip-sheet.pdf` (40 KB) | *(this commit)* |
 
 ## Next (in order)
 
-1. **Schema design session** — 7 decisions still open (see the conversation):
-   - `1α` downloadable format (PDF / Markdown / HTML / all)
-   - `1β` generation timing (build-time / manual / runtime)
-   - `1γ` PDF content (whole guide / practical-only / map+stops)
-   - `2` issue-level editorial blocks (subtitle only / +leadHook / +notes)
-   - `3` `linkedBusiness` representation (external URL / slug+URL / slug only)
-   - `4` `vibeCheck` fields (3 or 4 — keep `soundtrack`?)
-   - `5` anti-Wikipedia rules location (skill / template / promptinclude / all)
-2. **Zod schema rewrite** in `src/content/config.ts` after decisions.
-3. **Βυτίνα rewrite** to the new shape; flip the other 5 to `draft: true`.
-4. **Components:** `ChapterCard` (guides only), `SpotSection` (anchors),
-   `VibeCheckBox`, `PhotoLightbox` (`<dialog>`), `SaveTripModal` (`<dialog>`).
-5. **PDF generator** — `scripts/generate-pdfs.mjs` (pending decision on format).
-6. **Cloudflare deploy** — connect `nastaz-guide-magazine` repo after GitHub rename.
+1. **Commit Session A** — this PROGRESS.md is part of that commit.
+2. **Cloudflare deploy** of `Aidevkon/nastaz-guide-magazine` (Connect to Git, `nastaz-guide-magazine` project).
+3. **Photo lightbox** (`<dialog>` on guide cover + spot images).
+4. **Save-to-trip modal** (`<dialog>` with trip-name picker, localStorage).
+5. **Real photography** — replace Wikimedia with commissioned or licensed images.
+6. **EN coverage** — translate the Βυτίνα guide (bilingual content collection).
+7. **Next 5 guides** — fill the 5 drafts when their editorial is ready.
 
 ## Open questions
 
-- GitHub repo rename — keep `tinekanes-magazine` name or rename to
-`nastaz-guide-magazine`? Renaming breaks the Cloudflare Git link; must be
-re-linked after rename. **Not blocking local work.**
-- Domain: `nastaz-guide.akntinidis.workers.dev` is the planned URL.
+- **Domain:** `nastaz-guide.akntinidis.workers.dev` is the planned URL. Custom domain decision deferred until the pilot gets feedback.
+- **PWA:** `@vite-pwa/astro` is deferred to Phase 3 (offline maps).
 
 ## Deploy
 
