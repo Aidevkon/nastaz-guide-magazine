@@ -1,5 +1,6 @@
 import { defineCollection, reference, z } from 'astro:content';
 
+
 /**
  * Venues — a minimal registry that mirrors the venue microsites in site-pipeline.
  * Used as a Zod-validated reference target from guides. Not a source of truth.

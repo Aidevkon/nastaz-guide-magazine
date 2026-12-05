@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import { resolveCover } from '../lib/cover';
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
@@ -18,6 +20,7 @@ const issueDate = `${MONTHS[pub.getMonth()]} ${pub.getFullYear()}`;
 const publishedGuides = (await getCollection('guides', ({ data }) => !data.draft))
   .filter((g) => g.data.issue === currentIssue.slug)
   .sort((a, b) => a.data.order - b.data.order);
+const cover = resolveCover(currentIssue.data.coverImage);
 ---
 
 <BaseLayout
@@ -48,12 +51,7 @@ const publishedGuides = (await getCollection('guides', ({ data }) => !data.draft
         class="group block relative overflow-hidden rounded-sm bg-sand"
       >
         <div class="relative aspect-[4/5] md:aspect-[16/10] overflow-hidden">
-          <img
-            src={currentIssue.data.coverImage}
-            alt=""
-            class="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.02] sepia-[.12] contrast-[1.05]"
-            onerror="this.style.display='none'"
-          />
+          <Image src={cover} alt="" class="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-700 group-hover:scale-[1.02] sepia-[.12] contrast-[1.05]" />
           <!-- Dark bottom gradient for legibility -->
           <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
 
