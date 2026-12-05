@@ -195,3 +195,41 @@ Any commit with prefix `feat:`, `fix:`, `chore:`, `refactor:`, `docs:` that chan
 ## The catch that keeps biting
 
 When the chat summary compacts, the issue-first structure evaporates and the model defaults to venue-first because that is the LLM ghost default. **Re-read `/a0/usr/workdir/nastaz-guide.promptinclude.md` before proposing any layout change.**
+
+## Voice vs Atmosphere (locked distinction)
+
+Two layers, never mixed. This split is a contract, not a style note.
+
+### 1. Brand Voice — permanent, lives in `AGENTS.md` + `/a0/usr/workdir/nastaz-guide.promptinclude.md`
+
+- **Who:** the magazine itself, in every place: Home, Issue editorial, Colophon, guides, print, microcopy, footer.
+- **How:** Andro.gr / Kinfolk voice, Anti-Wikipedia rules, sharp sentences, honest, sensory, zero clickbait, zero «μαγευτικό / γραφικό / κρυμμένο διαμάντι».
+- **Rule:** the Brand Voice never mentions a specific place, dish, season or region. It must read the same in Issue 01 and Issue 07.
+- **Never create a page or a heading that speaks in a region-specific voice** — that belongs to Atmosphere.
+
+### 2. Issue Atmosphere — per-issue, lives only in `src/content/issues/<NN>-<region>.md` and its guides
+
+- **Who:** the specific place (stone, fir, fog, fireplace, wild boar, Moschofilero…).
+- **How:** imagery, materials, rhythm, weather, food, names, sensory anchors tied to that issue only.
+- **Rule:** Atmosphere never generalises. No «πάντα / σε όλη την Ελλάδα». If a detail is not from this region, it does not exist here.
+
+### Colophon is Brand, not Issue
+
+The `/colophon/` is a permanent page about **the magazine's own sources**. It must stay timeless:
+- ✅ «Τα χιλιόμετρα μέχρι τον επόμενο προορισμό δεν είναι πληροφορία, είναι αίσθημα.»
+- ❌ «Τα 195 χλμ μέχρι τη Βυτίνα…»
+
+If a Colophon text names a specific village, distance or dish, it has leaked from Atmosphere into Brand and must be rewritten.
+
+### Verification
+
+Before commit, grep the Brand-owned **prose** files for place names. The Footer's issue list (`<li><a href="/issues/01/">01 · Ορεινή Αρκαδία</a></li>`) is a navigation index and is **allowed** — it must list every issue, and every issue has a region. The TopBar and the Colophon body must be clean.
+
+```bash
+# Colophon body and TopBar must have zero place names.
+grep -nE 'Βυτίνα|Αρκαδία|Μαίναλος|Δημητσάνα|Λαγκάδια|Στεμνίτσα|195'   src/pages/colophon.astro src/components/TopBar.astro   || echo 'OK — Brand prose clean'
+
+# Footer is only allowed to name issues inside its issue list.
+grep -nE 'Βυτίνα|Αρκαδία|Μαίναλος|Δημητσάνα|Λαγκάδια|Στεμνίτσα|195'   src/components/Footer.astro   | grep -v 'href="/issues/'   && echo 'LEAK — a place name escaped the issue list' || echo 'OK — Footer only names issues in its list'
+```
+Non-empty output from either check = leak. Rewrite before commit.
