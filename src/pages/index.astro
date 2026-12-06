@@ -39,9 +39,15 @@ const cover = resolveCover(currentIssue.data.coverImage);
         <div class="eyebrow text-earth">Τεύχος {issueNumber}</div>
         <div class="eyebrow text-earth/85">{issueDate}</div>
       </div>
-      <h2 class="font-display font-extrabold uppercase text-display-cond tracking-tight leading-[0.95]">
-        <span class="text-ink">Πού</span> <span class="text-terracotta">πάμε</span><span class="text-ink">;</span>
-      </h2>
+      <a
+        href={`/issues/${issueNumber}/`}
+        class="group inline-block font-display font-extrabold uppercase text-display-cond tracking-tight leading-[0.95]"
+        aria-label={`Πού πάμε; — άνοιξε το τεύχος ${issueNumber}`}
+      >
+        <h2 class="group-hover:opacity-80 transition-opacity">
+          <span class="text-ink">Πού</span> <span class="text-terracotta">πάμε</span><span class="text-ink">;</span>
+        </h2>
+      </a>
     </div>
 
     <!-- The card -->
