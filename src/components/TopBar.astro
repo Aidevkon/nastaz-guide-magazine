@@ -4,7 +4,7 @@ const currentYear = new Date().getFullYear();
 
 <header class="border-b border-stone bg-paper">
   <div class="container-editorial flex items-center justify-between pt-5 pb-4 md:pt-6 md:pb-5">
-    <a href="/" class="group inline-flex items-baseline gap-0" aria-label="Nastaz Guide — Αρχική">
+    <a href="/" data-brand-link class="group inline-flex items-baseline gap-0" aria-label="Nastaz Guide — Αρχική">
       <span class="font-display text-xl md:text-2xl font-semibold tracking-[0.04em] uppercase text-ink group-hover:text-terracotta transition-colors">
         Nastaz Guide
       </span>
@@ -20,3 +20,21 @@ const currentYear = new Date().getFullYear();
     </nav>
   </div>
 </header>
+
+<script>
+  // Progressive enhancement: clicking the brand from the page it points to
+  // scrolls to top instead of triggering a full reload of the same URL.
+  // This prevents the blank-page state that appeared when a same-URL reload
+  // hit a cold cache / partial render.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-brand-link]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const url = new URL(link.href, location.href);
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (url.origin !== location.origin) return;
+      if (url.pathname !== location.pathname) return;
+      if (url.search || url.hash) return;
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
