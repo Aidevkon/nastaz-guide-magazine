@@ -5,7 +5,11 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Phase 2 — Pilot Issue 01: Βυτίνα is shippable locally.**
+**Phase 3 — Content Model A: editorial JSON v3.8 is the source of truth.**
+
+The harness JSON (`src/content/guides-json/03-vytina.json`) is the single source
+for the published Βυτίνα guide; markdown guides remain only for drafts. Deployed
+to Cloudflare Workers and verified live.
 
 The editorial structure is locked (Issue > Guide > Spot → microsite). The schema
 is locked (see `src/content/config.ts`). Βυτίνα is rewritten in the
@@ -15,9 +19,8 @@ is live (manual, Playwright global). GitHub repo renamed to
 
 What is **not yet done** before the pilot is publicly shippable:
 
-1. Cloudflare deploy under the new repo name (Connect to Git in the dashboard).
-2. Photo lightbox + save-to-trip modal (native `<dialog>`, zero JS framework).
-3. Real commissioned photography (currently Wikimedia Commons, CC-BY-SA).
+1. Real commissioned photography (currently Wikimedia Commons, CC-BY-SA).
+2. EN coverage and the 5 draft guides.
 
 ## Session A decisions (locked, durable)
 
@@ -49,16 +52,15 @@ What is **not yet done** before the pilot is publicly shippable:
 | 2 | Print route `/guides/03-vytina/print/` with `noindex` + sitemap exclude | *(this commit)* |
 | 2 | PDF pipeline: `scripts/generate-pdfs.mjs` + `npm run pdf` (Playwright global) | *(this commit)* |
 | 2 | First PDF: `public/pdfs/03-vytina-trip-sheet.pdf` (40 KB) | *(this commit)* |
+| 3 | Content Model A — editorial JSON v3.8 single source for Βυτίνα: `guidesJson` collection (glob loader), `GuideJsonBody.astro`, dual-source home/issue/guide/print, SpotCard `time` prop, legacy md removed | 6331835 |
+| 3 | v3.8 facts rendered: lunch → Παντελής (κόκορας + χύμα Μαντινείας Τρούπη), wine → Παλιά Βυτίνα (ρακόμελο), Κληματαριά kept as recipe provenance (Παρ–Κυρ, κλείνει καλοκαίρι), field notes + ΠΟΠ chips + fact citations live | 6331835 |
+| 3 | Trip-sheet PDF regenerated from the JSON print route; deployed to Cloudflare Workers (version 92cebbb4) and verified live | 6331835 |
 
 ## Next (in order)
 
-1. **Commit Session A** — this PROGRESS.md is part of that commit.
-2. **Cloudflare deploy** of `Aidevkon/nastaz-guide-magazine` (Connect to Git, `nastaz-guide-magazine` project).
-3. **Photo lightbox** (`<dialog>` on guide cover + spot images).
-4. **Save-to-trip modal** (`<dialog>` with trip-name picker, localStorage).
-5. **Real photography** — replace Wikimedia with commissioned or licensed images.
-6. **EN coverage** — translate the Βυτίνα guide (bilingual content collection).
-7. **Next 5 guides** — fill the 5 drafts when their editorial is ready.
+1. **Real photography** — replace Wikimedia with commissioned or licensed images.
+2. **EN coverage** — translate the Βυτίνα guide (bilingual content collection).
+3. **Next 5 guides** — fill the 5 drafts when their editorial is ready.
 
 ## Open questions
 
@@ -69,7 +71,7 @@ What is **not yet done** before the pilot is publicly shippable:
 
 | Surface | URL |
 |---|---|
-| Magazine (planned) | `nastaz-guide.akntinidis.workers.dev` |
+| Magazine | `nastaz-guide-magazine.akntinidis.workers.dev` |
 | Venue microsites | `site-pipeline.akntinidis.workers.dev` |
 
 ## Session continuity

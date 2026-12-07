@@ -67,6 +67,30 @@ Configured in `src/content/config.ts`.
 | `editorsClosing.editorsChoice` | string | optional |
 | `editorsClosing.wineChoice` | string | optional |
 
+### `guidesJson` (loader: glob — Content Model A)
+Published guides live as editorial JSON produced by the knowledge-base harness
+(schema v3.8) in `src/content/guides-json/<slug>.json`. The JSON is the **single
+source of truth** for published guides. A slug exists in either `guides/`
+(markdown drafts) or `guides-json/` (published) — never in both, or the build
+emits duplicate routes.
+
+| Field | Type | Notes |
+|---|---|---|
+| editorial tree | schema v3.8 | `meta`, `opening`, `journey_chapters[]`, `table_pause`, `closing`, `field_notes_sidebar[]`, `fact_citations[]`, `venue_refs[]`, `recipe?`, `pop_products[]` |
+| `publish.*` | Astro block | `category`, `author`, `readTime`, `notes`, `distance`, `driveTime`, `coverImage`, `featured`, `order`, `draft`, `vibeCheck?`, `downloadable?`, `editorsClosing?` |
+| `issue` | `"01"` number string | pages fall back to issue `number` when the slug does not match |
+| `venue_refs[].linked_venue_slug` | `string|null` | resolves through the `venues` registry to `micrositeUrl` |
+
+Render order (`GuideJsonBody.astro`): per chapter `time_and_place` marker → body
+→ `pull_quote` → `art_direction_note`; end-matter: recipe → field notes → ΠΟΠ
+chips → fact citations (collapsed `<details>`). Harness-only fields
+(`sensory_anchors`, `facts_used`, `human_moment`, `physical_transition`,
+`checks`) stay unrendered by design.
+
+Sync regenerated articles with
+`scripts/sync-editorial-json.py <enriched.json> <magazine.json>` — it preserves
+the `publish` block.
+
 ### `venues` (type: data, JSON)
 A minimal registry mirroring the venue microsites in `site-pipeline`. **Not a source of truth.** Exists so that `linkedBusiness: reference('venues')` can Zod-validate that the slug exists.
 
