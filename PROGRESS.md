@@ -55,6 +55,7 @@ What is **not yet done** before the pilot is publicly shippable:
 | 3 | Content Model A — editorial JSON v3.8 single source for Βυτίνα: `guidesJson` collection (glob loader), `GuideJsonBody.astro`, dual-source home/issue/guide/print, SpotCard `time` prop, legacy md removed | 6331835 |
 | 3 | v3.8 facts rendered: lunch → Παντελής (κόκορας + χύμα Μαντινείας Τρούπη), wine → Παλιά Βυτίνα (ρακόμελο), Κληματαριά kept as recipe provenance (Παρ–Κυρ, κλείνει καλοκαίρι), field notes + ΠΟΠ chips + fact citations live | 6331835 |
 | 3 | Trip-sheet PDF regenerated from the JSON print route; deployed to Cloudflare Workers (version 92cebbb4) and verified live | 6331835 |
+| 3 | Responsive pass — audit at 360/390/768/1440 × 5 pages: zero horizontal overflow (layout already fluid); fixed all sub-44px tap targets (TopBar, Footer, SpotCard CTAs, PDF link, back-links, SaveButton); deployed (version 696f46f8) and verified live (zero sub-44px interactive targets) | *(this commit)* |
 
 ## Next (in order)
 
@@ -81,3 +82,4 @@ Before the first tool call of every session:
 2. Read this file — current phase + next step
 
 - **2026-12-07:** v3.8 QA verified live (Χύμα Τρούπη/Παντελή, ρακόμελο/Παλιά Βυτίνα, ωράριο Κληματαριάς); 3rd pull quote (χαράδρα); validator tolerates `publish`; poisoned-HOME env root-caused + guarded in /root/.bashrc.
+- **2026-12-07 (later):** Responsive/tap-target pass — Playwright audit (360/390/768/1440 × guide/home/issue/saved/colophon) proved the layout was already fluid (no horizontal overflow); real finding was sub-44px touch targets, now all ≥44px; deployed + verified live. Stop-reason rule from editorial-writer §7.2 unchanged: prose 4-gram echoes are fixed by LLM retry, never Python regex.
