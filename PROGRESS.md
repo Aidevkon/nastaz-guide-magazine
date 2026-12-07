@@ -5,11 +5,13 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Phase 3 — Content Model A: editorial JSON v3.8 is the source of truth.**
+**Phase 3 — Content Model A: editorial JSON v3.9 is the source of truth (Neon pen restored).**
 
 The harness JSON (`src/content/guides-json/03-vytina.json`) is the single source
 for the published Βυτίνα guide; markdown guides remain only for drafts. Deployed
 to Cloudflare Workers and verified live.
+
+**v3.9 (session 2026-12-07):** the Βυτίνα guide now carries the **Neon pen** restored from the v3.7 draft (‘Το ξύλινο κούφωμα στον Φούρνο Λιαρόπουλου…’). The rooster recipe is now a traditional Arcadian recipe published by us — the restaurant name was removed from `recipe.id`/`recipe.fact_ids`/intro. Ταβέρνα Κληματαριά was added as a 6th Στάση card (label ‘Παρ–Κυρ’, honest weekend-only window). Harness schema relaxed to v3.9: `venue_refs[].time` accepts HH:MM **or** a short service-window label. Promise kept: prose rewritten by the LLM only (editorial-writer SKILL.md §7.2), never by string-replacement.
 
 The editorial structure is locked (Issue > Guide > Spot → microsite). The schema
 is locked (see `src/content/config.ts`). Βυτίνα is rewritten in the
