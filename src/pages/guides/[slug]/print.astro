@@ -1,30 +1,74 @@
 ---
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
+const TYPE_LABELS: Record<string, string> = {
+  breakfast: 'Πρωινό',
+  activity: 'Δραστηριότητα',
+  coffee: 'Καφές',
+  lunch: 'Μεσημεριανό',
+  dinner: 'Δείπνο',
+  wine: 'Κρασί',
+};
+
 export async function getStaticPaths() {
   // Print pages exist for guides that expose a downloadable PDF.
-  const guides = await getCollection('guides', (g) => !g.data.draft && Boolean(g.data.downloadable));
-  return guides.map((g) => ({
-    params: { slug: g.slug },
-    props: { guide: g },
-  }));
+  const paths: {
+    params: { slug: string };
+    props: { guide: CollectionEntry<'guides'> | null; jsonGuide: CollectionEntry<'guidesJson'> | null };
+  }[] = [];
+
+  const jsonGuides = (await getCollection('guidesJson')).filter(
+    (e) => !e.data.publish.draft && Boolean(e.data.publish.downloadable)
+  );
+  for (const jg of jsonGuides) {
+    paths.push({ params: { slug: jg.id }, props: { guide: null, jsonGuide: jg } });
+  }
+
+  const mdGuides = await getCollection('guides', (g) => !g.data.draft && Boolean(g.data.downloadable));
+  for (const g of mdGuides) {
+    paths.push({ params: { slug: g.slug }, props: { guide: g, jsonGuide: null } });
+  }
+
+  return paths;
 }
 
 interface Props {
-  guide: CollectionEntry<'guides'>;
+  guide: CollectionEntry<'guides'> | null;
+  jsonGuide: CollectionEntry<'guidesJson'> | null;
 }
 
-const { guide } = Astro.props;
-const { Content } = await guide.render();
-const { data } = guide;
+const { guide, jsonGuide } = Astro.props;
+const isJson = Boolean(jsonGuide);
+const jd = jsonGuide?.data;
+const data = guide?.data;
 
-const spotVenues = await Promise.all(
-  data.curatedStops.map(async (stop) => {
-    if (!stop.linkedBusiness) return { stop, venue: null };
-    const venue = await getEntry(stop.linkedBusiness);
-    return { stop, venue };
-  })
-);
+const slug = (isJson ? jsonGuide?.id : guide?.slug) ?? '';
+const title = (isJson ? jd?.meta.title : data?.title) ?? '';
+const lead = (isJson ? jd?.meta.subtitle : (data?.leadHook ?? data?.subtitle)) ?? '';
+const category = (isJson ? jd?.publish.category : data?.category) ?? '';
+const warning = isJson ? jd?.publish.vibeCheck?.insiderWarning : data?.vibeCheck?.insiderWarning;
+const closing = isJson ? jd?.publish.editorsClosing : data?.editorsClosing;
+
+interface Stop { cat: string; name: string; note: string; url?: string }
+
+const stops: Stop[] = isJson && jd
+  ? await Promise.all(
+      jd.venue_refs.map(async (r) => ({
+        cat: (r.time ? r.time + ' · ' : '') + (TYPE_LABELS[r.type] ?? r.type),
+        name: r.name,
+        note: r.note,
+        url: r.linked_venue_slug
+          ? (await getEntry('venues', r.linked_venue_slug))?.data.micrositeUrl
+          : undefined,
+      }))
+    )
+  : await Promise.all(
+      (data?.curatedStops ?? []).map(async (stop) => {
+        if (!stop.linkedBusiness) return { cat: stop.category, name: stop.name, note: stop.note };
+        const venue = await getEntry(stop.linkedBusiness);
+        return { cat: stop.category, name: stop.name, note: stop.note, url: venue?.data.micrositeUrl };
+      })
+    );
 ---
 
 <!doctype html>
@@ -33,7 +77,7 @@ const spotVenues = await Promise.all(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>{data.title} — Trip Sheet · Nastaz Guide</title>
+    <title>{title} — Trip Sheet · Nastaz Guide</title>
     <style>
       @page {
         size: A4;
@@ -65,34 +109,34 @@ const spotVenues = await Promise.all(
     </style>
   </head>
   <body>
-    <div class="kicker">Nastaz Guide · Τεύχος 01 · {data.category}</div>
-    <h1>{data.title}</h1>
-    <p class="lead">{data.leadHook}</p>
+    <div class="kicker">Nastaz Guide · Τεύχος 01 · {category}</div>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
 
     <!-- QR placeholder: the build script will inline an SVG QR here. -->
-    <div class="qr" data-qr-url={`https://nastaz-guide-magazine.akntinidis.workers.dev/guides/${data.slug ?? guide.slug}/`}></div>
+    <div class="qr" data-qr-url={`https://nastaz-guide-magazine.akntinidis.workers.dev/guides/${slug}/`}></div>
 
-    {data.vibeCheck.insiderWarning && (
-      <div class="warning"><strong>Το ξέρει ο ντόπιος:</strong> {data.vibeCheck.insiderWarning}</div>
+    {warning && (
+      <div class="warning"><strong>Το ξέρει ο ντόπιος:</strong> {warning}</div>
     )}
 
     <h2>Οι στάσεις</h2>
     <div class="stops">
-      {spotVenues.map(({ stop, venue }) => (
+      {stops.map((s) => (
         <div class="stop">
-          <div class="cat">{stop.category}</div>
-          <h3>{stop.name}</h3>
-          <p>{stop.note}</p>
-          {venue && <p><small>{venue.data.micrositeUrl}</small></p>}
+          <div class="cat">{s.cat}</div>
+          <h3>{s.name}</h3>
+          <p>{s.note}</p>
+          {s.url && <p><small>{s.url}</small></p>}
         </div>
       ))}
     </div>
 
-    {data.editorsClosing && (
+    {closing && (
       <div class="closing">
-        <div class="e">{data.editorsClosing.editorsChoice}</div>
-        {data.editorsClosing.wineChoice && (
-          <div class="w"><strong>Στο ποτήρι:</strong> {data.editorsClosing.wineChoice}</div>
+        <div class="e">{closing.editorsChoice}</div>
+        {closing.wineChoice && (
+          <div class="w"><strong>Στο ποτήρι:</strong> {closing.wineChoice}</div>
         )}
       </div>
     )}

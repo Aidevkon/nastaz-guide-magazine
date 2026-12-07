@@ -3,12 +3,14 @@ interface Props {
   name: string;
   category: string;
   note: string;
+  /** Optional stop time (JSON venue_refs) — shown as «07:15 · Πρωινό». */
+  time?: string;
   /** Set when the stop is a registered venue with a dedicated microsite. */
   micrositeUrl?: string;
   /** Set when the stop is a landmark / nature spot with a location. */
   coordinates?: { lat: number; lng: number };
 }
-const { name, category, note, micrositeUrl, coordinates } = Astro.props;
+const { name, category, note, micrositeUrl, coordinates, time } = Astro.props;
 
 // Two visual modes, never mixed:
 //  · venue  → globe icon + «Δες περισσότερα» (goes to the microsite)
@@ -21,7 +23,7 @@ const mapUrl = coordinates
 ---
 
 <article class="flex h-full flex-col rounded-sm border border-earth/20 bg-sand/30 p-5 md:p-6">
-  <div class="eyebrow text-terracotta mb-2">{category}</div>
+  <div class="eyebrow text-terracotta mb-2">{time ? time + ' · ' + category : category}</div>
   <h3 class="font-serif text-xl font-semibold leading-tight">{name}</h3>
   <p class="mt-2 text-sm text-earth leading-relaxed">{note}</p>
 

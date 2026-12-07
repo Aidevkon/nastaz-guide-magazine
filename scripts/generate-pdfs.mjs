@@ -24,7 +24,7 @@ const PREVIEW_PORT = 4321;
 const PREVIEW_URL = `http://localhost:${PREVIEW_PORT}`;
 
 function findDownloadableGuides() {
-  return readdirSync(GUIDES_DIR)
+  const mdGuides = readdirSync(GUIDES_DIR)
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
       const md = readFileSync(resolve(GUIDES_DIR, f), 'utf-8');
@@ -36,6 +36,23 @@ function findDownloadableGuides() {
       return { file: f, slug, hasDownloadable, isDraft };
     })
     .filter((g) => g.hasDownloadable && !g.isDraft);
+
+  // Content Model A — editorial JSON guides expose downloadable via publish.
+  const jsonDir = resolve(ROOT, 'src/content/guides-json');
+  try {
+    for (const f of readdirSync(jsonDir)) {
+      if (!f.endsWith('.json')) continue;
+      const j = JSON.parse(readFileSync(resolve(jsonDir, f), 'utf-8'));
+      const p = j.publish ?? {};
+      if (p.downloadable && !p.draft) {
+        mdGuides.push({ file: 'guides-json/' + f, slug: f.replace(/\.json$/, ''), hasDownloadable: true, isDraft: false });
+      }
+    }
+  } catch {
+    /* guides-json directory absent */
+  }
+
+  return mdGuides;
 }
 
 async function waitForServer(url, timeoutMs = 30_000) {

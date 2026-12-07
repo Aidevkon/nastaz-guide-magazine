@@ -17,9 +17,13 @@ const pub = currentIssue.data.publishDate;
 const issueDate = `${MONTHS[pub.getMonth()]} ${pub.getFullYear()}`;
 
 // Published guides of this issue — used only for the editorial index rows below the card.
-const publishedGuides = (await getCollection('guides', ({ data }) => !data.draft))
+const mdRows = (await getCollection('guides', ({ data }) => !data.draft))
   .filter((g) => g.data.issue === currentIssue.slug)
-  .sort((a, b) => a.data.order - b.data.order);
+  .map((g) => ({ slug: g.slug, order: g.data.order, title: g.data.title, subtitle: g.data.subtitle }));
+const jsonRows = (await getCollection('guidesJson', (e) => !e.data.publish.draft))
+  .filter((e) => e.data.issue === currentIssue.slug || e.data.issue === issueNumber)
+  .map((e) => ({ slug: e.id, order: e.data.publish.order, title: e.data.meta.title, subtitle: e.data.meta.subtitle }));
+const publishedGuides = [...mdRows, ...jsonRows].sort((a, b) => a.order - b.order);
 const cover = resolveCover(currentIssue.data.coverImage);
 ---
 
@@ -125,10 +129,10 @@ const cover = resolveCover(currentIssue.data.coverImage);
               </span>
               <span class="flex-1 min-w-0">
                 <span class="block font-serif text-lg md:text-2xl font-bold text-ink group-hover:text-terracotta transition-colors leading-tight">
-                  {g.data.title.split(':')[0]}
+                  {g.title.split(':')[0]}
                 </span>
                 <span class="block text-sm md:text-base text-earth/80 mt-0.5 leading-snug">
-                  {g.data.subtitle}
+                  {g.subtitle}
                 </span>
               </span>
               <span class="font-display text-base text-earth/40 group-hover:text-terracotta transition-colors" aria-hidden="true">↗</span>

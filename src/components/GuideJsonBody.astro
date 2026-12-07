@@ -1,0 +1,135 @@
+---
+/**
+ * Content Model A — renders the editorial JSON article body.
+ *
+ * Rendered blocks (approved order):
+ *   time_and_place marker -> body -> pull_quote -> art_direction_note,
+ *   then end-matter: recipe -> field_notes_sidebar -> pop_products -> fact_citations.
+ *
+ * Internal harness fields (sensory_anchors, facts_used, human_moment,
+ * physical_transition, checks) stay unrendered by design.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'guidesJson'>;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+
+const NOTE_LABELS: Record<string, string> = {
+  timing: 'Ωράριο',
+  activity: 'Δραστηριότητα',
+  trail: 'Μονοπάτι',
+  access: 'Πρόσβαση',
+  gastronomy: 'Γαστρονομία',
+  seasonal: 'Εποχή',
+};
+
+// Display headings for sections that carry none in the editorial schema.
+const TABLE_HEADING = 'Το τραπέζι';
+const CLOSING_HEADING = 'Το τελευταίο ποτήρι';
+
+const chapters = d.journey_chapters.map((ch) => ({
+  heading: ch.heading,
+  time: ch.time_and_place,
+  body: ch.body,
+  art: ch.art_direction_note ?? null,
+  pull: ch.pull_quote ?? null,
+}));
+---
+
+<p class="time-marker">{d.opening.time_and_place}</p>
+<p>{d.opening.scene}</p>
+{d.opening.art_direction_note && (
+  <aside class="art-note">
+    <span class="eyebrow">Σημείωμα φωτογραφίας</span>
+    <p>{d.opening.art_direction_note}</p>
+  </aside>
+)}
+
+{chapters.map((ch) => (
+  <section>
+    <h2>{ch.heading}</h2>
+    <p class="time-marker">{ch.time}</p>
+    <p>{ch.body}</p>
+    {ch.pull && <blockquote class="pull-quote">{ch.pull}</blockquote>}
+    {ch.art && (
+      <aside class="art-note">
+        <span class="eyebrow">Σημείωμα φωτογραφίας</span>
+        <p>{ch.art}</p>
+      </aside>
+    )}
+  </section>
+))}
+
+<section>
+  <h2>{TABLE_HEADING}</h2>
+  <p class="time-marker">{d.table_pause.time_and_place}</p>
+  <p>{d.table_pause.narrative}</p>
+  {d.table_pause.taste_or_warmth && <p>{d.table_pause.taste_or_warmth}</p>}
+</section>
+
+{d.recipe && (
+  <section class="recipe-box">
+    <h2>Editorial Recipe Box: {d.recipe.title}</h2>
+    <p>{d.recipe.intro}</p>
+    <p><strong>Για {d.recipe.serves} άτομα</strong></p>
+    <h3>Υλικά</h3>
+    <ul>
+      {d.recipe.ingredients.map((ing) => (
+        <li>{ing.name} — {ing.quantity}</li>
+      ))}
+    </ul>
+    <h3>Εκτέλεση</h3>
+    <p>{d.recipe.method_summary}</p>
+  </section>
+)}
+
+<section>
+  <h2>{CLOSING_HEADING}</h2>
+  <p class="time-marker">{d.closing.time_and_place}</p>
+  <p>{d.closing.hook}</p>
+</section>
+
+{d.field_notes_sidebar.length > 0 && (
+  <section class="end-matter">
+    <h2 class="end-matter-title">Πρακτικές σημειώσεις</h2>
+    <div class="field-notes">
+      {d.field_notes_sidebar.map((n) => (
+        <div class="field-note">
+          <span class="eyebrow">{NOTE_LABELS[n.category] ?? n.category}</span>
+          <h3>{n.label}</h3>
+          <p>{n.practical_tip}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+{d.pop_products.length > 0 && (
+  <section class="end-matter">
+    <h2 class="end-matter-title">ΠΟΠ & τοπικά προϊόντα</h2>
+    <div class="pop-strip">
+      {d.pop_products.map((p) => (
+        <span class="pop-chip">
+          <strong>{p.name}</strong>
+          <span class={p.status === 'ΠΟΠ' || p.status === 'ΠΓΕ' ? 'status' : 'status local'}>{p.status}</span>
+          <span class="region">{p.region_label}</span>
+        </span>
+      ))}
+    </div>
+  </section>
+)}
+
+{d.fact_citations.length > 0 && (
+  <details class="fact-citations">
+    <summary>Πηγές & επαλήθευση ({d.fact_citations.length} επιβεβαιωμένα στοιχεία)</summary>
+    <ol>
+      {d.fact_citations.map((c) => (
+        <li>{c.claim} <em>— {c.source_file}</em></li>
+      ))}
+    </ol>
+  </details>
+)}

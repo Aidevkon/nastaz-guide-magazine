@@ -5,45 +5,120 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SpotCard from '@/components/SpotCard.astro';
 import SaveButton from '@/components/SaveButton.astro';
+import GuideJsonBody from '@/components/GuideJsonBody.astro';
+
+interface Stop {
+  name: string;
+  category: string;
+  note: string;
+  time?: string;
+  micrositeUrl?: string;
+  coordinates?: { lat: number; lng: number };
+}
+
+/** venue_refs.type → Greek stop label (JSON path). */
+const TYPE_LABELS: Record<string, string> = {
+  breakfast: 'Πρωινό',
+  activity: 'Δραστηριότητα',
+  coffee: 'Καφές',
+  lunch: 'Μεσημεριανό',
+  dinner: 'Δείπνο',
+  wine: 'Κρασί',
+};
 
 export async function getStaticPaths() {
-  const guides = await getCollection('guides', (g) => !g.data.draft);
-  return guides.map((g) => ({
-    params: { slug: g.slug },
-    props: { guide: g },
-  }));
+  const paths: {
+    params: { slug: string };
+    props: { guide: CollectionEntry<'guides'> | null; jsonGuide: CollectionEntry<'guidesJson'> | null };
+  }[] = [];
+
+  // Content Model A — editorial JSON is the source of truth for published guides.
+  const jsonGuides = (await getCollection('guidesJson')).filter((e) => !e.data.publish.draft);
+  for (const jg of jsonGuides) {
+    paths.push({ params: { slug: jg.id }, props: { guide: null, jsonGuide: jg } });
+  }
+
+  // Markdown guides remain only for drafts not yet converted to JSON.
+  const mdGuides = await getCollection('guides', (g) => !g.data.draft);
+  for (const g of mdGuides) {
+    paths.push({ params: { slug: g.slug }, props: { guide: g, jsonGuide: null } });
+  }
+
+  return paths;
 }
 
 interface Props {
-  guide: CollectionEntry<'guides'>;
+  guide: CollectionEntry<'guides'> | null;
+  jsonGuide: CollectionEntry<'guidesJson'> | null;
 }
 
-const { guide } = Astro.props;
-const { Content } = await guide.render();
-const { data } = guide;
+const { guide, jsonGuide } = Astro.props;
+const isJson = Boolean(jsonGuide);
+const jd = jsonGuide?.data;
+const data = guide?.data;
+
+// ─── Normalized fields across both sources ───
+const title = (isJson ? jd?.meta.title : data?.title) ?? '';
+const subtitle = (isJson ? jd?.meta.subtitle : data?.subtitle) ?? '';
+const leadHook = (isJson ? jd?.meta.subtitle : (data?.leadHook ?? data?.subtitle)) ?? '';
+const description = (isJson ? jd?.meta.seo_description : data?.subtitle) ?? '';
+const chapterOrder = (isJson ? jd?.publish.order : data?.order) ?? 0;
+const issueSlug = (isJson ? jd?.issue : data?.issue) ?? '';
+const category = (isJson ? jd?.publish.category : data?.category) ?? '';
+const guideSlug = (isJson ? jsonGuide?.id : guide?.slug) ?? '';
+
+const pub = (isJson ? jd?.publish : data) as {
+  distance?: string;
+  driveTime?: string;
+  coverImage: string;
+  downloadable?: { pdfPath: string; teaserText: string };
+  vibeCheck?: { bestSeason: string; idealFor: string[]; insiderWarning: string };
+  editorsClosing?: { editorsChoice: string; wineChoice?: string };
+};
+
+const cover = resolveCover(pub.coverImage);
 
 // Back-link target: the parent issue's editorial page.
 const issues = await getCollection('issues');
-const parentIssue = issues.find((i) => i.slug === data.issue);
+const parentIssue =
+  issues.find((i) => i.slug === issueSlug) ??
+  issues.find((i) => i.data.number === parseInt(issueSlug, 10));
 const parentIssueNumber = parentIssue
   ? String(parentIssue.data.number).padStart(2, '0')
   : null;
 
-// Resolve each linkedBusiness reference into its venue microsite entry.
-const spotVenues = await Promise.all(
-  data.curatedStops.map(async (stop) => {
-    if (!stop.linkedBusiness) return { stop, venue: null };
-    const venue = await getEntry(stop.linkedBusiness);
-    return { stop, venue };
-  })
-);
-const cover = resolveCover(data.coverImage);
+const stops: Stop[] = isJson && jd
+  ? await Promise.all(
+      jd.venue_refs.map(async (r) => ({
+        name: r.name,
+        category: TYPE_LABELS[r.type] ?? r.type,
+        time: r.time,
+        note: r.note,
+        micrositeUrl: r.linked_venue_slug
+          ? (await getEntry('venues', r.linked_venue_slug))?.data.micrositeUrl
+          : undefined,
+      }))
+    )
+  : await Promise.all(
+      (data?.curatedStops ?? []).map(async (stop) => {
+        if (!stop.linkedBusiness) {
+          return { name: stop.name, category: stop.category, note: stop.note, coordinates: stop.coordinates };
+        }
+        const venue = await getEntry(stop.linkedBusiness);
+        return { name: stop.name, category: stop.category, note: stop.note, micrositeUrl: venue?.data.micrositeUrl };
+      })
+    );
+
+let Content: any = null;
+if (guide) {
+  Content = (await guide.render()).Content;
+}
 ---
 
-<BaseLayout title={`${data.title} — Nastaz Guide`} description={data.subtitle}>
+<BaseLayout title={`${title} — Nastaz Guide`} description={description}>
   <section class="relative">
     <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
-      <Image src={cover} alt={data.title} class="absolute inset-0 h-full w-full object-cover cursor-zoom-in" data-lightbox data-caption={data.title} />
+      <Image src={cover} alt={title} class="absolute inset-0 h-full w-full object-cover cursor-zoom-in" data-lightbox data-caption={title} />
       <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
       <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
         {parentIssue && parentIssueNumber && (
@@ -55,80 +130,83 @@ const cover = resolveCover(data.coverImage);
             <span>Τεύχος {parentIssueNumber}: {parentIssue.data.region}</span>
           </a>
         )}
-        <div class="eyebrow text-cream/80 mb-3">Chapter {String(data.order).padStart(2, '0')} · {data.category}</div>
-        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-4 max-w-4xl !text-[#FAF8F2]">{data.title}</h1>
-        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{data.leadHook}</p>
+        <div class="eyebrow text-cream/80 mb-3">Chapter {String(chapterOrder).padStart(2, '0')} · {category}</div>
+        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-4 max-w-4xl !text-[#FAF8F2]">{title}</h1>
+        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{leadHook}</p>
       </div>
     </div>
   </section>
 
-  <!-- ═══ ROADTRIP PILLS (Hiren Parmar → Atmosphere) ═══ -->
-  {(data.distance || data.driveTime) && (
+  <!-- ═══ ROADTRIP PILLS ═══ -->
+  {(pub.distance || pub.driveTime) && (
     <section class="container-editorial -mt-6 md:-mt-8 relative z-10">
       <div class="flex flex-wrap gap-3 md:gap-4">
-        {data.distance && (
+        {pub.distance && (
           <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
             <span class="eyebrow text-earth">Απόσταση</span>
-            <span class="font-serif text-lg font-bold text-ink">{data.distance}</span>
+            <span class="font-serif text-lg font-bold text-ink">{pub.distance}</span>
           </div>
         )}
-        {data.driveTime && (
+        {pub.driveTime && (
           <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
             <span class="eyebrow text-earth">Οδήγηση</span>
-            <span class="font-serif text-lg font-bold text-ink">{data.driveTime}</span>
+            <span class="font-serif text-lg font-bold text-ink">{pub.driveTime}</span>
           </div>
         )}
       </div>
     </section>
   )}
 
-  <!-- ═══ VIBE CHECK (3 clean fields, no soundtrack) ═══ -->
-  <section class="container-editorial mt-10 md:mt-14">
-    <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
-      <div class="eyebrow text-terracotta mb-4">Vibe check</div>
-      <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 text-sm">
-        <div>
-          <dt class="eyebrow text-earth mb-1">Εποχή</dt>
-          <dd class="font-medium leading-relaxed">{data.vibeCheck.bestSeason}</dd>
+  <!-- ═══ VIBE CHECK ═══ -->
+  {pub.vibeCheck && (
+    <section class="container-editorial mt-10 md:mt-14">
+      <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
+        <div class="eyebrow text-terracotta mb-4">Vibe check</div>
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 text-sm">
+          <div>
+            <dt class="eyebrow text-earth mb-1">Εποχή</dt>
+            <dd class="font-medium leading-relaxed">{pub.vibeCheck.bestSeason}</dd>
+          </div>
+          <div>
+            <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
+            <dd class="font-medium leading-relaxed">{pub.vibeCheck.idealFor.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt class="eyebrow text-earth mb-1">Tip</dt>
+            <dd class="font-medium leading-relaxed">{pub.vibeCheck.insiderWarning}</dd>
+          </div>
+        </dl>
+        <div class="mt-6 pt-4 border-t border-earth/20 flex flex-wrap items-center gap-3 text-xs text-earth">
+          <SaveButton slug={guideSlug} title={title} subtitle={subtitle} coverImage={pub.coverImage} />
+          {pub.downloadable && (
+            <a href={pub.downloadable.pdfPath} class="inline-flex items-center gap-1 hover:text-terracotta transition-colors" download>
+              <span aria-hidden="true">⬇</span> PDF
+            </a>
+          )}
         </div>
-        <div>
-          <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
-          <dd class="font-medium leading-relaxed">{data.vibeCheck.idealFor.join(' · ')}</dd>
-        </div>
-        <div>
-          <dt class="eyebrow text-earth mb-1">Tip</dt>
-          <dd class="font-medium leading-relaxed">{data.vibeCheck.insiderWarning}</dd>
-        </div>
-      </dl>
-      <div class="mt-6 pt-4 border-t border-earth/20 flex flex-wrap items-center gap-3 text-xs text-earth">
-        <SaveButton slug={guide.slug} title={data.title} subtitle={data.subtitle} coverImage={data.coverImage} />
-        {data.downloadable && (
-          <a href={data.downloadable.pdfPath} class="inline-flex items-center gap-1 hover:text-terracotta transition-colors" download>
-            <span aria-hidden="true">⬇</span> PDF
-          </a>
-        )}
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <article class="container-editorial pt-12 md:pt-16 pb-16 md:pb-24">
     <div class="prose-editorial drop-cap">
-      <Content />
+      {isJson && jsonGuide ? <GuideJsonBody entry={jsonGuide} /> : <Content />}
     </div>
   </article>
 
-  {spotVenues.length > 0 && (
+  {stops.length > 0 && (
     <section class="container-editorial pb-16 md:pb-24">
       <div class="border-t border-earth/20 pt-12">
         <div class="eyebrow text-terracotta mb-3">Στάσεις</div>
         <h2 class="font-serif text-3xl md:text-4xl font-bold mb-8">Τι να δεις, πού να φας</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          {spotVenues.map(({ stop, venue }) => (
+          {stops.map((stop) => (
             <SpotCard
               name={stop.name}
               category={stop.category}
               note={stop.note}
-              micrositeUrl={venue?.data.micrositeUrl}
+              time={stop.time}
+              micrositeUrl={stop.micrositeUrl}
               coordinates={stop.coordinates}
             />
           ))}
@@ -137,17 +215,17 @@ const cover = resolveCover(data.coverImage);
     </section>
   )}
 
-  {data.editorsClosing && (
+  {pub.editorsClosing && (
     <section class="container-editorial pb-16 md:pb-24">
       <div class="bg-ink text-cream rounded-sm p-8 md:p-12 max-w-3xl">
         <div class="eyebrow text-cream/70 mb-4">Επίλογος σύνταξης</div>
         <p class="font-serif text-xl md:text-2xl leading-snug mb-6">
-          {data.editorsClosing.editorsChoice}
+          {pub.editorsClosing.editorsChoice}
         </p>
-        {data.editorsClosing.wineChoice && (
+        {pub.editorsClosing.wineChoice && (
           <div class="border-t border-cream/20 pt-4 mt-4">
             <div class="eyebrow text-cream/60 mb-2">Στο ποτήρι</div>
-            <p class="font-serif text-xl md:text-2xl leading-snug text-cream/90">{data.editorsClosing.wineChoice}</p>
+            <p class="font-serif text-xl md:text-2xl leading-snug text-cream/90">{pub.editorsClosing.wineChoice}</p>
           </div>
         )}
       </div>

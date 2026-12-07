@@ -91,6 +91,137 @@
     margin: 2.5rem 0;
   }
 
+  /* ─── Editorial JSON blocks (Content Model A) ─── */
+  .time-marker {
+    font-family: theme('fontFamily.sans');
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin: 0 0 0.9rem;
+  }
+
+  .art-note {
+    border-left: 2px solid var(--stone);
+    padding-left: 1rem;
+    margin: 2.25rem 0;
+  }
+
+  .art-note .eyebrow {
+    color: var(--earth);
+    opacity: 0.75;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .art-note p {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--earth);
+    margin: 0;
+  }
+
+  .recipe-box {
+    background: var(--sand);
+    border: 1px solid rgba(83, 64, 62, 0.15);
+    padding: 1.5rem;
+    margin: 2.5rem 0;
+  }
+
+  .recipe-box h2 { margin-top: 0; }
+
+  .end-matter {
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--stone);
+  }
+
+  .end-matter-title {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .field-notes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .field-notes { grid-template-columns: 1fr 1fr; }
+  }
+
+  .field-note {
+    background: var(--cream);
+    border: 1px solid rgba(83, 64, 62, 0.15);
+    padding: 1rem 1.25rem;
+  }
+
+  .field-note h3 { font-size: 1rem; margin: 0.35rem 0 0.2rem; }
+
+  .field-note p {
+    font-size: 0.875rem;
+    color: var(--earth);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .pop-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .pop-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--cream);
+    border: 1px solid rgba(83, 64, 62, 0.2);
+    padding: 0.5rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  .pop-chip .status {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.45rem;
+    background: var(--terracotta);
+    color: var(--cream);
+  }
+
+  .pop-chip .status.local { background: var(--earth); }
+
+  .pop-chip .region {
+    font-size: 0.75rem;
+    color: var(--earth);
+    opacity: 0.8;
+  }
+
+  .fact-citations {
+    margin-top: 2rem;
+    border-top: 1px solid var(--stone);
+    padding-top: 1rem;
+  }
+
+  .fact-citations summary {
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--earth);
+  }
+
+  .fact-citations ol {
+    margin: 1rem 0 0;
+    padding-left: 1.25rem;
+    font-size: 0.8rem;
+    color: var(--earth);
+  }
+
+  .fact-citations li { margin-bottom: 0.5rem; line-height: 1.5; }
+
   /* ─── Horizontal rule ─── */
   .rule {
     border: 0;

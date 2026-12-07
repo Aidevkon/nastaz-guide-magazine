@@ -1,4 +1,5 @@
 import { defineCollection, reference, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 
 /**
@@ -102,8 +103,134 @@ const guidesCollection = defineCollection({
   }),
 });
 
+/**
+ * Guides JSON (Content Model A) — the editorial JSON produced by the
+ * knowledge-base harness (schema v3.8) is the single source of truth for
+ * published guides. The optional `publish` block carries the Astro-facing
+ * fields (cover, order, category, vibeCheck, downloadable, editorsClosing).
+ * Markdown guides remain only for unpublished drafts until converted.
+ */
+const guidesJsonCollection = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/guides-json' }),
+  schema: z.object({
+    guide_slug: z.string(),
+    issue: z.string(),
+    locale: z.string().default('el'),
+    meta: z.object({
+      kicker: z.string(),
+      title: z.string(),
+      subtitle: z.string(),
+      seo_description: z.string(),
+    }),
+    opening: z.object({
+      time_and_place: z.string(),
+      scene: z.string(),
+      art_direction_note: z.string().optional(),
+    }),
+    journey_chapters: z.array(
+      z.object({
+        chapter_number: z.number(),
+        time_and_place: z.string(),
+        heading: z.string(),
+        body: z.string(),
+        art_direction_note: z.string().optional(),
+        pull_quote: z.string().optional(),
+      })
+    ),
+    table_pause: z.object({
+      time_and_place: z.string(),
+      narrative: z.string(),
+      taste_or_warmth: z.string().optional(),
+    }),
+    closing: z.object({
+      time_and_place: z.string(),
+      hook: z.string(),
+    }),
+    field_notes_sidebar: z
+      .array(
+        z.object({
+          category: z.string(),
+          label: z.string(),
+          practical_tip: z.string(),
+        })
+      )
+      .default([]),
+    pop_products: z
+      .array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          status: z.string(),
+          region_label: z.string(),
+        })
+      )
+      .default([]),
+    fact_citations: z
+      .array(
+        z.object({
+          id: z.string(),
+          source_file: z.string(),
+          claim: z.string(),
+        })
+      )
+      .default([]),
+    venue_refs: z
+      .array(
+        z.object({
+          time: z.string(),
+          type: z.string(),
+          name: z.string(),
+          note: z.string(),
+          linked_venue_slug: z.string().nullish(),
+        })
+      )
+      .default([]),
+    recipe: z
+      .object({
+        title: z.string(),
+        intro: z.string(),
+        serves: z.number(),
+        ingredients: z.array(z.object({ name: z.string(), quantity: z.string() })),
+        method_summary: z.string(),
+      })
+      .optional(),
+    publish: z.object({
+      category: z.string().default('Χωριά'),
+      author: z.string().default('Nastaz Guide Editorial'),
+      readTime: z.string().default('5 λεπτά'),
+      notes: z.string().optional(),
+      distance: z.string().optional(),
+      driveTime: z.string().optional(),
+      coverImage: z.string(),
+      featured: z.boolean().default(false),
+      order: z.number().int().positive(),
+      draft: z.boolean().default(false),
+      vibeCheck: z
+        .object({
+          bestSeason: z.string(),
+          idealFor: z.array(z.string()),
+          insiderWarning: z.string(),
+        })
+        .optional(),
+      downloadable: z
+        .object({
+          pdfPath: z.string(),
+          teaserText: z.string(),
+        })
+        .optional(),
+      editorsClosing: z
+        .object({
+          editorsChoice: z.string(),
+          wineChoice: z.string().optional(),
+        })
+        .optional(),
+    }),
+  }),
+});
+
 export const collections = {
   issues: issuesCollection,
   guides: guidesCollection,
+  guidesJson: guidesJsonCollection,
   venues: venuesCollection,
 };
