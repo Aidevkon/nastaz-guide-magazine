@@ -8,6 +8,7 @@ const TYPE_LABELS: Record<string, string> = {
   lunch: 'Μεσημεριανό',
   dinner: 'Δείπνο',
   wine: 'Κρασί',
+  heritage: '',
 };
 
 export async function getStaticPaths() {
@@ -124,7 +125,7 @@ const stops: Stop[] = isJson && jd
     <div class="stops">
       {stops.map((s) => (
         <div class="stop">
-          <div class="cat">{s.cat}</div>
+          {s.cat && <div class="cat">{s.cat}</div>}
           <h3>{s.name}</h3>
           <p>{s.note}</p>
           {s.url && <p><small>{s.url}</small></p>}

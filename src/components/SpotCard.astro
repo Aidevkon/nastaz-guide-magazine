@@ -23,7 +23,9 @@ const mapUrl = coordinates
 ---
 
 <article class="flex h-full flex-col rounded-sm border border-earth/20 bg-sand/30 p-5 md:p-6">
-  <div class="eyebrow text-terracotta mb-2">{time ? time + ' · ' + category : category}</div>
+  {(time || category) && (
+    <div class="eyebrow text-terracotta mb-2">{time ? time + ' · ' + category : category}</div>
+  )}
   <h3 class="font-serif text-xl font-semibold leading-tight">{name}</h3>
   <p class="mt-2 text-sm text-earth leading-relaxed">{note}</p>
 

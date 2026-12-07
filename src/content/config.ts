@@ -177,7 +177,7 @@ const guidesJsonCollection = defineCollection({
     venue_refs: z
       .array(
         z.object({
-          time: z.string(),
+          time: z.string().optional(),
           type: z.string(),
           name: z.string(),
           note: z.string(),
