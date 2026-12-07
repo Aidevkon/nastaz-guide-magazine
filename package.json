@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "pdf": "NODE_PATH=$(npm root -g) node scripts/generate-pdfs.mjs"
+    "pdf": "NODE_PATH=$(npm root -g) node scripts/generate-pdfs.mjs",
+    "a11y": "NODE_PATH=$(npm root -g) node scripts/audit-a11y.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",

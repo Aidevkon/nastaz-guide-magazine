@@ -56,6 +56,7 @@ What is **not yet done** before the pilot is publicly shippable:
 | 3 | v3.8 facts rendered: lunch → Παντελής (κόκορας + χύμα Μαντινείας Τρούπη), wine → Παλιά Βυτίνα (ρακόμελο), Κληματαριά kept as recipe provenance (Παρ–Κυρ, κλείνει καλοκαίρι), field notes + ΠΟΠ chips + fact citations live | 6331835 |
 | 3 | Trip-sheet PDF regenerated from the JSON print route; deployed to Cloudflare Workers (version 92cebbb4) and verified live | 6331835 |
 | 3 | Responsive pass — audit at 360/390/768/1440 × 5 pages: zero horizontal overflow (layout already fluid); fixed all sub-44px tap targets (TopBar, Footer, SpotCard CTAs, PDF link, back-links, SaveButton); deployed (version 696f46f8) and verified live (zero sub-44px interactive targets) | *(this commit)* |
+| 3 | A11y pass — axe-core (WCAG 2.1 AA) over 5 pages: found 1 colour-contrast failure (4 nodes) on the guide page. Root cause was `opacity: 0.75` on `.art-note .eyebrow` blending `--earth` toward the paper surface (4.13:1), not the hex itself. Added solid token `--earth-soft: #6B5854` (5.26:1 on paper), removed the opacity, mirrored the token in `tailwind.config.mjs`; re-audited → **0 violations** across all pages; deployed (version c3e799ba) | *(this commit)* |
 
 ## Next (in order)
 
@@ -83,3 +84,4 @@ Before the first tool call of every session:
 
 - **2026-12-07:** v3.8 QA verified live (Χύμα Τρούπη/Παντελή, ρακόμελο/Παλιά Βυτίνα, ωράριο Κληματαριάς); 3rd pull quote (χαράδρα); validator tolerates `publish`; poisoned-HOME env root-caused + guarded in /root/.bashrc.
 - **2026-12-07 (later):** Responsive/tap-target pass — Playwright audit (360/390/768/1440 × guide/home/issue/saved/colophon) proved the layout was already fluid (no horizontal overflow); real finding was sub-44px touch targets, now all ≥44px; deployed + verified live. Stop-reason rule from editorial-writer §7.2 unchanged: prose 4-gram echoes are fixed by LLM retry, never Python regex.
+- **2026-12-07 (later):** A11y pass — added `npm run a11y` (axe-core over the live Worker, 5 pages, exits non-zero on violations). Fixed the only failure: `.art-note .eyebrow` contrast. Lesson logged in `hospitality-site-design` audit-checklist: *text opacity is a contrast trap — measure the blended colour, not the declared hex; muted aliases must be lighter, never darker*. Now 0 axe violations.

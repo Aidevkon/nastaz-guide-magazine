@@ -10,6 +10,7 @@
   --stone:      #CDC7B8;   /* hairline rules */
   --ink:        #070606;
   --earth:      #53403E;
+  --earth-soft: #6B5854;   /* muted secondary text — 5.26:1 on --paper (WCAG AA) */
   --terracotta: #B23117;
   --slate:      #7A8C98;
 }
@@ -109,8 +110,7 @@
   }
 
   .art-note .eyebrow {
-    color: var(--earth);
-    opacity: 0.75;
+    color: var(--earth-soft);
     display: block;
     margin-bottom: 0.3rem;
   }

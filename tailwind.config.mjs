@@ -10,6 +10,7 @@ export default {
         stone:     '#CDC7B8',   // hairline rules, borders
         ink:       '#070606',   // primary text
         earth:     '#53403E',   // secondary text
+        'earth-soft': '#6B5854', // muted secondary text — AA on paper
         terracotta:'#B23117',   // signature accent
         slate:     '#7A8C98',
       },
