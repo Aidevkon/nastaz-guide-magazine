@@ -9,7 +9,7 @@ bestSeason: "Όλο τον χρόνο"
 idealFor: ["Αρχιτεκτονική", "Ζευγάρια", "Χειμώνας"]
 coverImage: "/images/stemnitsa.jpg"
 featured: false
-order: 2
+order: 1
 spots:
   - name: "Πλατεία Στεμνίτσας"
     category: "Πλατεία"
