@@ -90,6 +90,15 @@ chips → fact citations (collapsed `<details>`). Harness-only fields
 Sync regenerated articles with
 `scripts/sync-editorial-json.py <enriched.json> <magazine.json>` — it preserves
 the `publish` block.
+
+**R-025 — sync destination is `src/content/guides-json/<slug>.json`, nothing else.**
+The `guidesJson` collection reads only `src/content/guides-json/`. A sync into
+`src/content/guides/` (the Markdown drafts folder) builds green but ships the
+old venue_refs — this happened with `02-dimitsana` (generic NEON copy in the
+Στάσεις cards). The script now refuses any other destination and a missing
+target file with **exit 3**. After every sync + build, verify that the rendered
+page carries the new text: `grep -c '<expected phrase>' dist/guides/<slug>/index.html`
+must be ≥ 1 before deploy. Never put JSON guides in `src/content/guides/`.
 The magazine `publish` block is Astro build metadata owned by this repo; the KB validator (`audit_article_v3.py`) treats it as an optional top-level property.
 
 ### `venues` (type: data, JSON)

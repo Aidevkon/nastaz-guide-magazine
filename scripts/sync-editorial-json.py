@@ -6,6 +6,7 @@ Usage: python3 scripts/sync-editorial-json.py <enriched.json> <magazine.json>
 """
 import json
 import sys
+from pathlib import Path
 
 EDITORIAL_KEYS = [
     'issue', 'guide_slug', 'primary_location', 'locale', 'angle_reference',
@@ -21,6 +22,16 @@ def main() -> int:
         return 2
     src = json.load(open(sys.argv[1], encoding='utf-8'))
     dst_path = sys.argv[2]
+    # R-025: Astro's `guidesJson` collection reads ONLY src/content/guides-json/.
+    # Writing anywhere else builds fine but silently ships stale venue_refs.
+    resolved = Path(dst_path).resolve()
+    if resolved.parent.name != 'guides-json' or resolved.parent.parent.name != 'content':
+        print(f'R-025: destination must be src/content/guides-json/<slug>.json, got {dst_path}',
+              file=sys.stderr)
+        return 3
+    if not resolved.exists():
+        print(f'R-025: {dst_path} does not exist; seed the guides-json file first', file=sys.stderr)
+        return 3
     dst = json.load(open(dst_path, encoding='utf-8'))
     publish = dst.get('publish')
     for key in EDITORIAL_KEYS:
