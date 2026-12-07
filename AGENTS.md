@@ -90,6 +90,7 @@ chips → fact citations (collapsed `<details>`). Harness-only fields
 Sync regenerated articles with
 `scripts/sync-editorial-json.py <enriched.json> <magazine.json>` — it preserves
 the `publish` block.
+The magazine `publish` block is Astro build metadata owned by this repo; the KB validator (`audit_article_v3.py`) treats it as an optional top-level property.
 
 ### `venues` (type: data, JSON)
 A minimal registry mirroring the venue microsites in `site-pipeline`. **Not a source of truth.** Exists so that `linkedBusiness: reference('venues')` can Zod-validate that the slug exists.

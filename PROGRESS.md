@@ -79,3 +79,5 @@ What is **not yet done** before the pilot is publicly shippable:
 Before the first tool call of every session:
 1. `git log --oneline -10` in this repo
 2. Read this file — current phase + next step
+
+- **2026-12-07:** v3.8 QA verified live (Χύμα Τρούπη/Παντελή, ρακόμελο/Παλιά Βυτίνα, ωράριο Κληματαριάς); 3rd pull quote (χαράδρα); validator tolerates `publish`; poisoned-HOME env root-caused + guarded in /root/.bashrc.
