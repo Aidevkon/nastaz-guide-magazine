@@ -188,16 +188,15 @@ This rule applies to **every published guide** in `src/content/guides/`. Drafts 
 
 No other modals. No filter modals. No «quick view» modals.
 
-## PDF pipeline (manual, not in CI)
+## Trip sheet = print page (no static PDFs)
 
-Playwright is installed **globally**, not as a project dependency, so the Cloudflare build stays light.
+**Decision 2026-12-07:** static PDFs are retired. They were a manual step outside the build, drifted from the JSON, and shipped a live 404 for `02-dimitsana`. `scripts/generate-pdfs.mjs`, `npm run pdf` and `public/pdfs/` were removed.
 
-- **Print route:** `/guides/<slug>/print/` — pure A4 HTML, `noindex`, sitemap-excluded.
-- **Generator:** `scripts/generate-pdfs.mjs` — builds, starts `astro preview`, uses Playwright to render each `/print/` page to A4 PDF.
-- **Output:** `public/pdfs/<slug>-trip-sheet.pdf` (committed).
-- **Run:** `npm run pdf` — uses `NODE_PATH=$(npm root -g)` so Playwright resolves.
-- **When to run:** after editing a guide with `downloadable:`. Review the PDF locally before committing.
-- **The PDF is generated from `curatedStops` and `editorsClosing`** — never from duplicated print-only data.
+- **Print route:** `/guides/<slug>/print/` — pure A4 HTML, `noindex`, sitemap-excluded. Built for every non-draft guide whose `publish.downloadable` is set.
+- **Reader path:** the guide button «Εκτύπωση · PDF» opens the print page; its top bar has «Αποθήκευση ως PDF» (`window.print()`) and «Πίσω στον οδηγό». The bar is hidden with `@media print`.
+- **Single source:** the print page renders from the same JSON (`venue_refs`, closing) as the guide — never from duplicated print-only data, never from a committed binary.
+- **`downloadable.pdfPath`** is legacy: kept in the schema so existing JSON validates, but no page reads it. Do not add new `.pdf` links.
+- **Never reintroduce** a committed PDF or a manual PDF step in the factory.
 
 ## Stack
 

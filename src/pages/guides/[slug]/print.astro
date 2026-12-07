@@ -102,7 +102,6 @@ const stops: Stop[] = isJson && jd
       .stop { border: 0.5pt solid rgba(7,6,6,0.18); padding: 8pt; break-inside: avoid; }
       .stop .cat { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #B23117; }
       .stop p { font-size: 9.5pt; margin: 3pt 0 0; }
-      .qr { float: right; margin: 0 0 8pt 12pt; }
       .closing { border-top: 0.5pt solid rgba(7,6,6,0.2); margin-top: 16pt; padding-top: 8pt; }
       .closing .e { font-family: 'Lora', Georgia, serif; font-size: 11.5pt; font-style: italic; }
       .closing .w { font-size: 10pt; margin-top: 4pt; }
@@ -124,8 +123,7 @@ const stops: Stop[] = isJson && jd
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
 
-    <!-- QR placeholder: the build script will inline an SVG QR here. -->
-    <div class="qr" data-qr-url={`https://nastaz-guide-magazine.akntinidis.workers.dev/guides/${slug}/`}></div>
+    <p class="guide-url"><small>Ο οδηγός online: nastaz-guide-magazine.akntinidis.workers.dev/guides/{slug}/</small></p>
 
     {warning && (
       <div class="warning"><strong>Το ξέρει ο ντόπιος:</strong> {warning}</div>

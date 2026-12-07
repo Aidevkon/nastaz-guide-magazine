@@ -101,3 +101,8 @@ Before the first tool call of every session:
 **Decision:** static PDFs retired from the reader path. The guide button «Εκτύπωση · PDF» opens `/guides/<slug>/print/`, which has a «Αποθήκευση ως PDF» bar (`window.print()`, hidden in print). Always in sync with the JSON; no manual `npm run pdf` step, no live 404.
 **Data:** `02-dimitsana` venue_ref 4 Εποχές `linked_venue_slug` → `null` (no microsite in pilot scope).
 **Open:** QR placeholder on print page is empty (no script inlines it); `public/pdfs/03-vytina-trip-sheet.pdf` and `generate-pdfs.mjs` now unused; drafts `01-dimitsana.md` duplicate + `02-stemnitsa` order clash.
+
+## 2026-12-07 — Open items closed
+- **Static PDF pipeline retired:** removed `public/pdfs/03-vytina-trip-sheet.pdf`, `scripts/generate-pdfs.mjs`, `npm run pdf`. AGENTS.md § «Trip sheet = print page» documents the print-page flow; `downloadable.pdfPath` is legacy (schema only).
+- **Empty QR placeholder removed** from the print page; replaced with the plain guide URL (no new build dependency).
+- **Drafts:** duplicate `01-dimitsana.md` moved to `_work/` (untracked); Στεμνίτσα → `01-stemnitsa.md`, `order: 1`. Orders now unique 1–6 (commit 900e98c).
