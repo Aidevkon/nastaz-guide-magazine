@@ -96,3 +96,8 @@ Before the first tool call of every session:
 **Correction (2026-12-07 21:50):** an earlier version of this entry said the script's target path was changed. That was inaccurate — `sync-editorial-json.py` never had a hard-coded path; it takes the destination as an argument. The error was the argument passed at call time.
 **Fix:** enriched venue_refs seeded into `guides-json/02-dimitsana.json`; deployed `9f9413c1`.
 **Prevention (R-025, enforced):** `sync-editorial-json.py` now exits **3** when the destination is not `src/content/guides-json/<slug>.json` or does not exist (tested: wrong dir → 3, missing file → 3, correct dir → 0). Rule documented in `AGENTS.md` § `guidesJson`, with a post-build `grep` check on `dist/guides/<slug>/index.html` before deploy. Stray `src/content/guides/02-dimitsana.json` moved to `_work/`.
+
+## 2026-12-07 — PDF button → print page; 4 Εποχές unlinked
+**Decision:** static PDFs retired from the reader path. The guide button «Εκτύπωση · PDF» opens `/guides/<slug>/print/`, which has a «Αποθήκευση ως PDF» bar (`window.print()`, hidden in print). Always in sync with the JSON; no manual `npm run pdf` step, no live 404.
+**Data:** `02-dimitsana` venue_ref 4 Εποχές `linked_venue_slug` → `null` (no microsite in pilot scope).
+**Open:** QR placeholder on print page is empty (no script inlines it); `public/pdfs/03-vytina-trip-sheet.pdf` and `generate-pdfs.mjs` now unused; drafts `01-dimitsana.md` duplicate + `02-stemnitsa` order clash.
