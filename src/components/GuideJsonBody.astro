@@ -38,10 +38,17 @@ const chapters = d.journey_chapters.map((ch) => ({
   art: ch.art_direction_note ?? null,
   pull: ch.pull_quote ?? null,
 }));
+
+// K2 (ADR-003 / Kinfolk): italic first sentence of the opening, render-only.
+// Writer text is never altered; if no sentence boundary is found, nothing is italicised.
+const sceneText = (d.opening.scene ?? '').trim();
+const sentenceMatch = sceneText.match(/^([\s\S]+?[.;!…])\s+([\s\S]+)$/);
+const openingLead = sentenceMatch ? sentenceMatch[1] : '';
+const openingRest = sentenceMatch ? sentenceMatch[2] : sceneText;
 ---
 
 <p class="time-marker">{d.opening.time_and_place}</p>
-<p>{d.opening.scene}</p>
+<p class="opening">{openingLead && <em>{openingLead}</em>}{openingLead ? ' ' : ''}{openingRest}</p>
 {d.opening.art_direction_note && (
   <aside class="art-note">
     <span class="eyebrow">Σημείωμα φωτογραφίας</span>

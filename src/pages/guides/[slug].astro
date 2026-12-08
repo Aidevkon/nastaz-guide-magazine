@@ -6,6 +6,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SpotCard from '@/components/SpotCard.astro';
 import SaveButton from '@/components/SaveButton.astro';
 import GuideJsonBody from '@/components/GuideJsonBody.astro';
+import photoCredits from '@/data/photo-credits.json';
 
 interface Stop {
   name: string;
@@ -79,6 +80,12 @@ const pub = (isJson ? jd?.publish : data) as {
 
 const cover = resolveCover(pub.coverImage);
 
+// K3: verified photo attribution (src/data/photo-credits.json). No author => no photo line.
+type PhotoCredit = { author: string | null; license: string | null; license_url: string | null; source: string | null };
+const coverFile = (pub.coverImage ?? '').split('/').pop() ?? '';
+const rawCredit = (photoCredits as Record<string, unknown>)[coverFile] as PhotoCredit | undefined;
+const photoCredit = rawCredit && rawCredit.author && rawCredit.license && rawCredit.source && rawCredit.license_url ? rawCredit : null;
+
 // Back-link target: the parent issue's editorial page.
 const issues = await getCollection('issues');
 const parentIssue =
@@ -131,9 +138,10 @@ if (guide) {
             <span>Τεύχος {parentIssueNumber}: {parentIssue.data.region}</span>
           </a>
         )}
-        <div class="eyebrow text-cream/80 mb-3">Chapter {String(chapterOrder).padStart(2, '0')} · {category}</div>
-        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-4 max-w-4xl !text-[#FAF8F2]">{title}</h1>
-        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">{leadHook}</p>
+        <div class="eyebrow text-cream/80 mb-3">Κεφάλαιο {String(chapterOrder).padStart(2, '0')}, {category}</div>
+        <h1 class="font-serif font-medium text-[clamp(2.25rem,4vw,2.75rem)] leading-[1.15] mb-4 max-w-3xl !text-[#FAF8F2]">{title}</h1>
+        <!-- K1 (ADR-003 / Kinfolk): dek — one quiet italic serif line under the title -->
+        <p class="dek font-serif italic font-normal text-lg md:text-xl text-cream/90 max-w-2xl leading-snug">{leadHook}</p>
       </div>
     </div>
   </section>
@@ -170,7 +178,7 @@ if (guide) {
           </div>
           <div>
             <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
-            <dd class="font-medium leading-relaxed">{pub.vibeCheck.idealFor.join(' · ')}</dd>
+            <dd class="font-medium leading-relaxed">{pub.vibeCheck.idealFor.join(', ')}</dd>
           </div>
           <div>
             <dt class="eyebrow text-earth mb-1">Tip</dt>
@@ -181,7 +189,7 @@ if (guide) {
           <SaveButton slug={guideSlug} title={title} subtitle={subtitle} coverImage={pub.coverImage} />
           {pub.downloadable && (
             <a href={`/guides/${guideSlug}/print/`} class="inline-flex min-h-[44px] items-center gap-1 hover:text-terracotta transition-colors">
-              <span aria-hidden="true">⎙</span> Εκτύπωση · PDF
+              <span aria-hidden="true">⎙</span> Εκτύπωση ή PDF
             </a>
           )}
         </div>
@@ -190,7 +198,20 @@ if (guide) {
   )}
 
   <article class="container-editorial pt-12 md:pt-16 pb-16 md:pb-24">
-    <div class="prose-editorial drop-cap">
+    <!-- K3 (ADR-003 / Kinfolk): honest credits. AI disclosure lives on /colophon/. -->
+    <dl class="article-credits">
+      <div><dt>Κείμενο:</dt> <dd>Σύνταξη Nastaz Guide</dd></div>
+      {photoCredit && (
+        <div>
+          <dt>Φωτογραφία:</dt>
+          <dd>
+            <a href={photoCredit.source} target="_blank" rel="noopener noreferrer">{photoCredit.author}</a>,
+            <a href={photoCredit.license_url} target="_blank" rel="noopener noreferrer license">{photoCredit.license}</a>
+          </dd>
+        </div>
+      )}
+    </dl>
+    <div class="prose-editorial">
       {isJson && jsonGuide ? <GuideJsonBody entry={jsonGuide} /> : <Content />}
     </div>
   </article>

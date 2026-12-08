@@ -1,0 +1,14 @@
+---
+// ADR-003 — detailed «n» with two ink drips, for 180px+ (colophon, about, covers).
+// Tabs use public/favicon.svg (simplified). Zero JS.
+interface Props { class?: string; showBackground?: boolean; title?: string }
+const { class: className = 'w-48 h-48', showBackground = true, title = 'Nastaz Guide' } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" class={className} role="img" aria-label={title}>
+  {showBackground && <rect width="512" height="512" fill="#F7F5F0" />}
+  <path d="M142 156 H198 V186 C216 164 244 150 278 150 C338 150 368 188 368 250 V318 C368 332 356 340 348 330 C340 320 338 296 326 296 C314 296 312 318 304 334 C298 346 286 342 286 326 V254 C286 212 268 192 238 192 C212 192 198 210 198 242 V344 H216 V362 H142 V344 H160 V174 H142 V156 Z" fill="#3B0A45" />
+  <path d="M294 328 C294 328 274 364 274 382 C274 395 283 404 294 404 C305 404 314 395 314 382 C314 364 294 328 294 328 Z" fill="#3B0A45" />
+  <path d="M284 374 C282 382 285 391 291 395" stroke="#F7F5F0" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M352 322 C352 322 328 368 328 392 C328 408 339 420 352 420 C365 420 376 408 376 392 C376 368 352 322 352 322 Z" fill="#3B0A45" />
+  <path d="M339 382 C337 392 340 404 348 409" stroke="#F7F5F0" stroke-width="4" stroke-linecap="round" />
+</svg>

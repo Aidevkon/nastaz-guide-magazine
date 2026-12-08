@@ -1,0 +1,10 @@
+{
+  "_note": "Verified 2026-12-08 against Wikimedia Commons. sha1 = exact file hash match; visual = 48x48 grayscale mean diff vs Commons thumbnail (runner-up >= 25). Never fill author by guess.",
+  "vytina.jpg": {"author": "G Da", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0/", "source": "https://commons.wikimedia.org/wiki/File:A_rainy_day_in_Vytina_House_hotel,_Greece_-_panoramio.jpg", "match": "sha1"},
+  "stemnitsa.jpg": {"author": "G Da", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0/", "source": "https://commons.wikimedia.org/wiki/File:A_beautiful_spot_in_Stemnitsa,_Greece_-_panoramio.jpg", "match": "sha1"},
+  "dimitsana.jpg": {"author": "Roman Klementschitz", "license": "CC BY-SA 3.0", "license_url": "https://creativecommons.org/licenses/by-sa/3.0/", "source": "https://commons.wikimedia.org/wiki/File:Dimitsana.jpg", "match": "visual 3.4"},
+  "hero_mainalo.jpg": {"author": "Αρκάς", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:Church_of_Saint_George_and_view_of_Tripoli-Ano_Doliana,_Arcadia,_Greece.jpg", "match": "visual 1.4"},
+  "lagadia.jpg": {"author": "Nicholas Hartmann", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:2007_Greece_Peloponnese_Lagkadia_01.jpg", "match": "visual 0.6"},
+  "menalo_trail.jpg": {"author": "StillStandingStones", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "source": "https://commons.wikimedia.org/wiki/File:Menalon-Trail_IMG_9389.jpg", "match": "visual 0.9"},
+  "geuseis_mainalou.jpg": {"author": null, "license": null, "license_url": null, "source": null, "match": "NOT_FOUND (best visual 35.3) — replace or source before publishing guide 06"}
+}
