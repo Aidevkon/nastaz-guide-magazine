@@ -16,7 +16,6 @@
   --ink:        #363531;
   --earth:      #53403E;
   --earth-soft: #6B5854;   /* muted secondary text — 5.26:1 on --paper (WCAG AA) */
-  --terracotta: #3B0A45;   /* legacy alias → brand-ink (ADR-003) */
   --slate:      #7A8C98;
 }
 
@@ -37,7 +36,7 @@
   }
 
   ::selection {
-    background: var(--terracotta);
+    background: var(--brand-ink);
     color: var(--cream);
   }
 
@@ -48,18 +47,20 @@
   }
 
   h1 { font-weight: 500; }
+  /* ADR-003: Literata loads 400/500 only — no faux bold */
+  strong, b { font-weight: 500; }
   [data-issue="01"] { --issue-accent: #3B4D3B; }
   [data-issue="02"] { --issue-accent: #1B365D; }
 
   a { color: inherit; text-decoration: none; }
-  a:hover { color: var(--terracotta); }
+  a:hover { color: var(--brand-ink); }
 
   img, picture, video { display: block; max-width: 100%; height: auto; }
 
   button { cursor: pointer; font: inherit; }
 
   :focus-visible {
-    outline: 2px solid var(--terracotta);
+    outline: 2px solid var(--brand-ink);
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -225,7 +226,7 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     padding: 0.2rem 0.45rem;
-    background: var(--terracotta);
+    background: var(--brand-ink);
     color: var(--cream);
   }
 

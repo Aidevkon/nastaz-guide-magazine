@@ -79,37 +79,41 @@ const stops: Stop[] = isJson && jd
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>{title} — Trip Sheet · Nastaz Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Inter:wght@400;500;600&display=swap" />
     <style>
       @page {
         size: A4;
         margin: 18mm 16mm 18mm 16mm;
       }
-      html, body { background: #E5DFD1; color: #070606; }
+      html, body { background: #F7F5F0; color: #363531; }
       body {
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
         font-size: 11pt;
         line-height: 1.5;
         margin: 0;
       }
-      h1, h2, h3 { font-family: 'Literata', Georgia, serif; margin: 0; }
+      h1, h2, h3 { font-family: 'Literata', Georgia, serif; font-weight: 500; margin: 0; }
+      strong, b { font-weight: 500; }
       h1 { font-size: 26pt; line-height: 1.05; margin-bottom: 6pt; }
       h2 { font-size: 14pt; margin-top: 18pt; margin-bottom: 6pt; }
       h3 { font-size: 12pt; margin-bottom: 3pt; }
-      .kicker { font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: #B23117; margin-bottom: 4pt; }
+      .kicker { font-size: 8.5pt; letter-spacing: 0.14em; text-transform: uppercase; color: #3B0A45; margin-bottom: 4pt; }
       .lead { font-size: 12pt; line-height: 1.45; margin: 8pt 0 14pt; }
-      .warning { border-left: 2pt solid #B23117; padding-left: 8pt; margin: 10pt 0; font-size: 10pt; }
+      .warning { border-left: 2pt solid #3B0A45; padding-left: 8pt; margin: 10pt 0; font-size: 10pt; }
       .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin-top: 6pt; }
-      .stop { border: 0.5pt solid rgba(7,6,6,0.18); padding: 8pt; break-inside: avoid; }
-      .stop .cat { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #B23117; }
+      .stop { border: 0.5pt solid rgba(24, 24, 24,0.18); padding: 8pt; break-inside: avoid; }
+      .stop .cat { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #3B0A45; }
       .stop p { font-size: 9.5pt; margin: 3pt 0 0; }
-      .closing { border-top: 0.5pt solid rgba(7,6,6,0.2); margin-top: 16pt; padding-top: 8pt; }
+      .closing { border-top: 0.5pt solid rgba(24, 24, 24,0.2); margin-top: 16pt; padding-top: 8pt; }
       .closing .e { font-family: 'Literata', Georgia, serif; font-size: 11.5pt; font-style: italic; }
       .closing .w { font-size: 10pt; margin-top: 4pt; }
-      footer { margin-top: 14pt; font-size: 8pt; color: rgba(7,6,6,0.6); text-align: center; }
-      .print-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 0.5pt solid rgba(7,6,6,0.2); padding: 12px 0; margin-bottom: 16px; font-size: 14px; }
-      .print-bar a { color: #070606; min-height: 44px; display: inline-flex; align-items: center; }
-      .print-bar button { font: inherit; background: #B23117; color: #FFFFFF; border: 0; padding: 0 18px; min-height: 44px; cursor: pointer; }
-      .print-bar button:focus-visible, .print-bar a:focus-visible { outline: 2px solid #070606; outline-offset: 2px; }
+      footer { margin-top: 14pt; font-size: 8pt; color: rgba(24, 24, 24,0.6); text-align: center; }
+      .print-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 0.5pt solid rgba(24, 24, 24,0.2); padding: 12px 0; margin-bottom: 16px; font-size: 14px; }
+      .print-bar a { color: #363531; min-height: 44px; display: inline-flex; align-items: center; }
+      .print-bar button { font: inherit; background: #3B0A45; color: #FFFFFF; border: 0; padding: 0 18px; min-height: 44px; cursor: pointer; }
+      .print-bar button:focus-visible, .print-bar a:focus-visible { outline: 2px solid #363531; outline-offset: 2px; }
       @media screen { body { max-width: 760px; margin: 0 auto; padding: 0 16px 32px; } }
       @media print { .print-bar { display: none; } }
     </style>

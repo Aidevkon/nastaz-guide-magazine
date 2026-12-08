@@ -53,7 +53,7 @@ const cover = resolveCover(issue.data.coverImage);
           <span>Εξώφυλλο</span>
         </a>
         <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber}</div>
-        <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-4xl !text-[#FAF8F2]">
+        <h1 class="font-display font-medium uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-4xl !text-[#FAF8F2]">
           {issue.data.region}
         </h1>
         <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">
@@ -67,10 +67,10 @@ const cover = resolveCover(issue.data.coverImage);
   <article class="container-editorial py-20 md:py-32">
     <div class="max-w-[62ch] mx-auto">
       <div class="eyebrow text-earth mb-4">Σημείωμα του τεύχους</div>
-      <h2 class="font-serif text-3xl md:text-5xl font-bold leading-none text-ink mb-4">
+      <h2 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">
         Γιατί η {issue.data.region}
       </h2>
-      <p class="text-lead text-terracotta leading-relaxed mb-12">
+      <p class="text-lead text-brand-ink leading-relaxed mb-12">
         {issue.data.poeticDistance}
       </p>
 
@@ -81,12 +81,12 @@ const cover = resolveCover(issue.data.coverImage);
       <!-- ═══ EDITORIAL CTA ═══ -->
       {firstGuide && (
         <div class="mt-20 md:mt-28 pt-10 md:pt-12 border-t border-earth/20">
-          <div class="eyebrow text-terracotta mb-4">Κεφάλαια που άνοιξαν</div>
+          <div class="eyebrow text-brand-ink mb-4">Κεφάλαια που άνοιξαν</div>
           <a
             href={`/guides/${firstGuide.slug}/`}
             class="group block"
           >
-            <h2 class="font-serif text-2xl md:text-3xl font-bold text-ink leading-tight group-hover:text-terracotta transition-colors">
+            <h2 class="font-serif text-2xl md:text-3xl font-medium text-ink leading-tight group-hover:text-brand-ink transition-colors">
               Κεφάλαιο {String(firstGuide.order).padStart(2, '0')} — {firstGuide.title}
               <span class="inline-block ml-2 transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
             </h2>

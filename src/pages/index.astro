@@ -45,11 +45,11 @@ const cover = resolveCover(currentIssue.data.coverImage);
       </div>
       <a
         href={`/issues/${issueNumber}/`}
-        class="group inline-block font-display font-extrabold uppercase text-display-cond tracking-tight leading-[0.95]"
+        class="group inline-block font-display font-medium uppercase text-display-cond tracking-tight leading-[0.95]"
         aria-label={`Πού πάμε; — άνοιξε το τεύχος ${issueNumber}`}
       >
         <h2 class="group-hover:opacity-80 transition-opacity">
-          <span class="text-ink">Πού</span> <span class="text-terracotta">πάμε</span><span class="text-ink">;</span>
+          <span class="text-ink">Πού</span> <span class="text-brand-ink">πάμε</span><span class="text-ink">;</span>
         </h2>
       </a>
     </div>
@@ -65,7 +65,7 @@ const cover = resolveCover(currentIssue.data.coverImage);
           <!-- Dark bottom gradient for legibility -->
           <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
 
-          <!-- NO. badge — top-left, terracotta -->
+          <!-- NO. badge — top-left, brand-ink -->
           <div class="absolute top-6 left-6 md:top-8 md:left-8">
             <span class="inline-block font-sans text-sm font-medium text-cream/90">
               Τεύχος {issueNumber}
@@ -74,7 +74,7 @@ const cover = resolveCover(currentIssue.data.coverImage);
 
           <!-- Answer inside the card -->
           <div class="absolute inset-0 flex flex-col justify-end p-6 md:p-8 pb-20 md:pb-24 text-cream">
-            <h1 class="font-display font-extrabold uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-3xl !text-cream">
+            <h1 class="font-display font-medium uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-3xl !text-cream">
               {currentIssue.data.region}
             </h1>
             <p class="text-base md:text-lg text-cream/85 max-w-md leading-snug mb-0">

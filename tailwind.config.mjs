@@ -11,7 +11,6 @@ export default {
         ink:       '#363531',   // primary text
         earth:     '#53403E',   // secondary text
         'earth-soft': '#6B5854', // muted secondary text — AA on paper
-        terracotta:'#3B0A45',   // legacy alias → aubergine (ADR-003)
         'brand-ink':  '#3B0A45', // ADR-003 Deep Aubergine Ink — rare micro-accents
         'ink-heading':'#181818', // ADR-003 headings
         slate:     '#7A8C98',
