@@ -201,7 +201,10 @@ No other modals. No filter modals. No «quick view» modals.
 ## Stack
 
 - **Astro 5** + **Tailwind 3.4** + **Content Collections** (Zod)
-- **Lora** (serif display) + **Inter** (sans body) — both Greek-capable
+- **Brand = ADR-003** (`/a0/usr/workdir/site-pipeline/ADR-003-brand-outlook.md`, owner-approved, live). Change visuals only via a new ADR (ADR-004+).
+- **Literata** (body + titles, weights 400/500, italic 400) + **Inter** (UI/metadata, 400/500/600) — both Greek-verified. **Never Lora / Newsreader** (no Greek on Google Fonts → silent fallback). Sofia Sans retired.
+- **No faux bold:** never use a weight that is not loaded (`font-bold`/`font-extrabold` on Literata is forbidden; use `font-medium`).
+- Palette tokens: `#F7F5F0` page, `#EFECE6` surface, `#363531` ink, `#181818` headings, `brand-ink #3B0A45` (rare). No `terracotta` class or variable.
 - **Zero JS by default** — islands only where state is genuinely needed
 - **PWA optional** — `@vite-pwa/astro` when offline maps land (Phase 3)
 

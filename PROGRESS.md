@@ -126,3 +126,9 @@ Before the first tool call of every session:
 - **Found beyond the brief:** modals used undefined `--color-*` vars (fallback red `#b23117`); the print page loaded no webfont and kept the Parchment palette. Both fixed.
 - **Verification lesson:** the vision model called full before/after screenshots «identical». Computed CSS weight (Playwright) + pixel diff + a zoomed crop are the proof, not a full-page visual check.
 - Preview `27c9967e` approved by owner → promoted.
+
+## 2026-12-08 — DOX: AGENTS.md Stack synced to ADR-003
+
+- **What:** `AGENTS.md` «Stack» no longer lists Lora. It now points to `site-pipeline/ADR-003-brand-outlook.md` as the brand source, lists Literata (400/500, italic 400) + Inter (400/500/600), forbids Lora/Newsreader (no Greek), states the no-faux-bold rule (`font-medium` on Literata), and lists the ADR-003 palette tokens with no `terracotta`.
+- **Why:** the repo contract still described the pre-ADR-003 stack, so a new agent could reintroduce Lora or bold weights.
+- **Scope:** docs only, no build or deploy. Production unchanged (`27c9967e`).
