@@ -132,3 +132,9 @@ Before the first tool call of every session:
 - **What:** `AGENTS.md` «Stack» no longer lists Lora. It now points to `site-pipeline/ADR-003-brand-outlook.md` as the brand source, lists Literata (400/500, italic 400) + Inter (400/500/600), forbids Lora/Newsreader (no Greek), states the no-faux-bold rule (`font-medium` on Literata), and lists the ADR-003 palette tokens with no `terracotta`.
 - **Why:** the repo contract still described the pre-ADR-003 stack, so a new agent could reintroduce Lora or bold weights.
 - **Scope:** docs only, no build or deploy. Production unchanged (`27c9967e`).
+
+## 2026-12-08 — Guide 06 photo sourced (Τυροπιτάρι)
+
+- **What:** `geuseis_mainalou.jpg` (guide 06 «Γεύσεις Μαινάλου», draft) replaced the uncredited image with **Τυροπιτάρι 0898** by C messier (CC BY-SA 4.0) from Wikimedia Commons. Downloaded via `Special:FilePath` (3840×2880), optimized to 1600px/235 KB progressive. `photo-credits.json` updated with author/license/source (rule: never guess author).
+- **Why:** the photo-credits gate required a sourced image before guide 06 publishes.
+- **Scope:** image + credits, build passed (8 pages). Next deploy brings it live.
