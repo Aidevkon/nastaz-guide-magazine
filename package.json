@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "audit:guides": "node scripts/audit-guides.mjs",
+    "verify": "npm run build && npm run audit:guides",
     "preview": "astro preview",
     "astro": "astro",
     "a11y": "NODE_PATH=$(npm root -g) node scripts/audit-a11y.mjs"
