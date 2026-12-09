@@ -77,6 +77,8 @@ What is **not yet done** before the pilot is publicly shippable:
 | 5 | OG/Twitter cards + `rel=canonical` in `BaseLayout`; 1200×630 WebP share images via `getImage()` | *(this commit)* |
 | 5 | Guide prev/next from the issue's `publish.order` sequence; back-link now targets the real issue number | *(this commit)* |
 
+| 5 | Remove `public/images/` (7.5MB) — SaveButton now persists an optimised 600×450 WebP; `saved.astro` drops legacy `/images/` thumbs | *(this commit)* |
+
 ## Next (in order)
 
 1. **Real photography** — replace Wikimedia with commissioned or licensed images.
@@ -168,3 +170,19 @@ Before the first tool call of every session:
 **Rejected on evidence.** AstroPaper's Satori OG pipeline loads *Google Sans Code*; the Google Fonts CSS2 API for that family returns no `greek` or `greek-ext` range, so Greek titles would render as tofu boxes. Generated cards therefore need a Literata font buffer — deferred. Our own `config.ts` is already stricter than AstroPaper's (60+ fields, `venue_refs`, `fact_citations`), so nothing was borrowed from it. Starlight's pagination is ~20 lines of markup and CSS grid, not a dependency.
 
 **Known cost left untouched.** 14.2MB of images ship for 2 guides: `src/assets/` 7.6MB + a near-duplicate `public/images/` 7.5MB that only `SaveButton` reads. `menalo_trail.jpg` is 2.2MB and exists twice in `dist/`. Candidate for a later commit.
+
+## 2026-12-09 — `public/images/` removed (7.5MB → 0)
+
+**Why.** `public/images/` held seven full-size JPEGs (7.5MB) copied verbatim into `dist/` by every build. Investigation showed **no HTML page referenced them**: `grep -rl '/images/' dist --include='*.html'` returned nothing. The only consumer was the saved-trips page, which put the raw path into an `<img src>` after reading it from localStorage.
+
+**What changed.**
+
+| File | Change |
+|---|---|
+| `public/images/*.jpg` | deleted (7 files, 7.5MB) |
+| `src/pages/guides/[slug].astro` | new `savedCover` — `getImage({600,450,fit:'cover',format:'webp',quality:75})`, passed to `SaveButton` instead of the logical `/images/x.jpg` key |
+| `src/pages/saved.astro` | legacy entries starting with `/images/` render **no** thumbnail box instead of a guaranteed 404; card keeps title/subtitle |
+
+**Measured.** `dist/`: 14.2MB → **7.6MB**. Saved thumbnails: `vytina 600×450 43KB`, `dimitsana 600×450 65KB`. Build 8 pages, `audit:guides` 3 pass / 0 fail.
+
+⚠️ **Not fixed — separate leak found during the audit.** `dist/_astro/` still carries **5.2MB of raw originals** for the four *draft* guides: `menalo_trail.jpg` 2.2MB, `lagadia.jpg` 1.6MB, `stemnitsa.jpg` 1.2MB, `geuseis_mainalou.jpg` 320KB. Cause: `src/lib/cover.ts` uses `import.meta.glob('../assets/*.jpg', { eager: true })`, so Vite emits every match even though no page references them (verified: 0 HTML hits each). Fixing it means changing `resolveCover()` to lazy and awaiting it at four call sites — out of scope for this commit.

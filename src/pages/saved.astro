@@ -61,14 +61,18 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     footer.classList.remove('hidden');
 
     items.forEach((item) => {
+      // Entries saved before the public/images removal still point at
+      // "/images/x.jpg", which no longer exists. Drop the thumbnail instead of
+      // emitting a guaranteed 404 — the card keeps its title and subtitle.
+      const coverUrl = item.cover && !item.cover.startsWith('/images/') ? item.cover : '';
       const card = document.createElement('article');
       card.className =
         'group bg-sand border border-earth/20 rounded-sm overflow-hidden hover:border-brand-ink transition-colors';
       card.innerHTML = `
         <a href="/guides/${escapeHtml(item.slug)}/" class="block">
-          <div class="aspect-[4/3] bg-sand relative overflow-hidden">
-            <img src="${escapeHtml(item.cover)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
-          </div>
+          ${coverUrl ? `<div class="aspect-[4/3] bg-sand relative overflow-hidden">
+            <img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
+          </div>` : ''}
           <div class="p-5">
             <h3 class="font-serif text-xl font-medium mb-1 group-hover:text-brand-ink transition-colors">${escapeHtml(item.title)}</h3>
             <p class="text-sm text-earth line-clamp-2">${escapeHtml(item.subtitle)}</p>
