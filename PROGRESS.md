@@ -79,6 +79,8 @@ What is **not yet done** before the pilot is publicly shippable:
 
 | 5 | Remove `public/images/` (7.5MB) — SaveButton now persists an optimised 600×450 WebP; `saved.astro` drops legacy `/images/` thumbs | *(this commit)* |
 
+| 5 | Draft covers moved to `src/assets/drafts/` (outside the non-recursive cover glob) — `dist/` 7.6MB → **2.5MB**, 0 JPEG | *(this commit)* |
+
 ## Next (in order)
 
 1. **Real photography** — replace Wikimedia with commissioned or licensed images.
@@ -186,3 +188,30 @@ Before the first tool call of every session:
 **Measured.** `dist/`: 14.2MB → **7.6MB**. Saved thumbnails: `vytina 600×450 43KB`, `dimitsana 600×450 65KB`. Build 8 pages, `audit:guides` 3 pass / 0 fail.
 
 ⚠️ **Not fixed — separate leak found during the audit.** `dist/_astro/` still carries **5.2MB of raw originals** for the four *draft* guides: `menalo_trail.jpg` 2.2MB, `lagadia.jpg` 1.6MB, `stemnitsa.jpg` 1.2MB, `geuseis_mainalou.jpg` 320KB. Cause: `src/lib/cover.ts` uses `import.meta.glob('../assets/*.jpg', { eager: true })`, so Vite emits every match even though no page references them (verified: 0 HTML hits each). Fixing it means changing `resolveCover()` to lazy and awaiting it at four call sites — out of scope for this commit.
+
+## 2026-12-09 — Draft covers out of the build (7.6MB → 2.5MB)
+
+**The failed attempt first.** `src/lib/cover.ts` was rewritten to use a lazy glob (`import.meta.glob` without `eager`, `resolveCover()` returning a Promise, `await` at four call sites including a `Promise.all` for the home rail). A clean build proved it **changed nothing**: `dist/` stayed at 7.6MB and all four draft JPEGs were still emitted. Vite emits every globbed asset whether the glob is eager or lazy — the dynamic import cannot be tree-shaken. The whole change was reverted (`git checkout`), leaving the tree clean before the real fix.
+
+**The real fix: move the files, not the code.** The glob is `'../assets/*.jpg'` — **non-recursive**. Moving the four draft covers one level down into `src/assets/drafts/` puts them outside the match entirely:
+
+| Moved to `src/assets/drafts/` | Size |
+|---|---|
+| `menalo_trail.jpg` | 2.2 MB |
+| `lagadia.jpg` | 1.6 MB |
+| `stemnitsa.jpg` | 1.2 MB |
+| `geuseis_mainalou.jpg` | 320 KB |
+
+`src/assets/` now holds only the three covers of published content: `vytina.jpg`, `dimitsana.jpg`, `hero_mainalo.jpg`.
+
+**Measured after a clean build (`rm -rf dist .astro`).**
+
+| | Before | After |
+|---|---|---|
+| `dist/` | 7.6 MB | **2.5 MB** |
+| JPEG in `dist/_astro/` | 4 (5.2 MB) | **0** |
+| `dist/_astro/` files | 20 | 16 |
+
+**Nothing published broke.** Verified in `dist/`: home has 4 `<img>`, issue page 2, each guide 2. The covers actually referenced are `hero_mainalo`, `vytina`, `dimitsana` only. All three OG share cards still resolve (`og:image` present on home, issue, both guides). Every draft name returns **0** HTML hits.
+
+**⚠️ Rule for the next publication.** A draft guide's `coverImage` still points at `/images/<name>.jpg`, but the file now lives in `src/assets/drafts/` where the glob does not see it. When a draft ships, its cover must be **moved back** with `git mv src/assets/drafts/<name>.jpg src/assets/<name>.jpg` in the same commit that flips `draft: true` → false, or `resolveCover()` returns `undefined` and the page renders without a hero.
