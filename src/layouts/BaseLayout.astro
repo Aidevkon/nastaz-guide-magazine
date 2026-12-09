@@ -8,9 +8,25 @@ import '@/styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  /** Cover image: a public path ("/images/vytina.jpg") or an Astro-optimized "/_astro/…webp". */
+  image?: string;
+  type?: 'website' | 'article';
+  /** Print sheets and utility pages stay out of the index. */
+  noindex?: boolean;
 }
 
-const { title, description = 'Ένα ταξιδιωτικό περιοδικό για τις λίγες περιοχές που αξίζουν ένα ολόκληρο τεύχος.' } = Astro.props;
+const {
+  title,
+  description = 'Ένα ταξιδιωτικό περιοδικό για τις λίγες περιοχές που αξίζουν ένα ολόκληρο τεύχος.',
+  image,
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+
+// Social crawlers need absolute URLs; Astro.url is relative in SSG.
+const site = Astro.site ?? new URL('https://nastaz-guide-magazine.akntinidis.workers.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = image ? new URL(image, site).href : undefined;
 ---
 
 <!doctype html>
@@ -18,11 +34,30 @@ const { title, description = 'Ένα ταξιδιωτικό περιοδικό �
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
     <meta name="theme-color" content="#F7F5F0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <!-- Open Graph — every share becomes a card, not a bare link -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Nastaz Guide" />
+    <meta property="og:locale" content="el_GR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={title} />}
+
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,8 +67,6 @@ const { title, description = 'Ένα ταξιδιωτικό περιοδικό �
       href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-
-    <title>{title}</title>
   </head>
   <body>
     <div class="flex min-h-[100dvh] flex-col">

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { resolveCover } from '../lib/cover';
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -25,11 +25,15 @@ const jsonRows = (await getCollection('guidesJson', (e) => !e.data.publish.draft
   .map((e) => ({ slug: e.id, order: e.data.publish.order, title: e.data.meta.title, subtitle: e.data.meta.subtitle, coverImage: e.data.publish.coverImage }));
 const publishedGuides = [...mdRows, ...jsonRows].sort((a, b) => a.order - b.order);
 const cover = resolveCover(currentIssue.data.coverImage);
+const ogImage = cover
+  ? (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'webp', quality: 80 })).src
+  : undefined;
 ---
 
 <BaseLayout
   title={`Nastaz Guide — Τεύχος ${issueNumber} · ${currentIssue.data.region}`}
   description={currentIssue.data.summary}
+  image={ogImage}
 >
   <!-- ═══ COVER HOME (WANDER / Saiham H. editorial layout) ═══
        Above the card: metadata row + permanent brand question.

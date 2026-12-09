@@ -5,7 +5,11 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Phase 4 — ADR-003 Brand Outlook live (Literata 400/500 only, no faux bold, `brand-ink` replaces the `terracotta` alias).**
+**Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
+
+Every page now emits absolute `og:*` + `twitter:*` tags and a `rel="canonical"` link from `BaseLayout`. Guides, issue page and home pass a real 1200×630 WebP share card generated at build time via `getImage()`; print sheets stay `noindex`. Each guide ends with a prev/next pair derived from the same `publish.order` sequence the issue contents page uses, so the issue reads as a linear route.
+
+**Previous — Phase 4 — ADR-003 Brand Outlook live (Literata 400/500 only, no faux bold, `brand-ink` replaces the `terracotta` alias).**
 
 Canonical visual brand: `site-pipeline/ADR-003-brand-outlook.md`. Home, issue, guide and print pages all render Literata at 400/500 and the ADR-003 palette. Remaining ADR-003 items: K5 (producer Q&A), K6 (rail «Αξίζει να ξαναδιαβάσεις», needs Issue 02), microsite sync (phase 2, in `site-pipeline`).
 
@@ -69,6 +73,9 @@ What is **not yet done** before the pilot is publicly shippable:
 | 4 | **ADR-003 Brand Outlook (Gallery Canvas + Aubergine Ink)** — palette `#F7F5F0`/`#EFECE6`/`#363531`/`#181818`/`#3B0A45`; Literata (verified Greek; Lora/Newsreader have none) + Inter UI; quiet sentence-case article titles; 36rem/17px/1.65 prose; ALL-CAPS 36→3; aubergine «n» favicon (dual asset) + `LogoIcon.astro`. Kinfolk K1 dek (italic Literata), K2 italic first sentence (render-only, drop-cap removed), K3 credits «Κείμενο: Σύνταξη Nastaz Guide» + verified photo credits (`src/data/photo-credits.json`, 6/7 via Commons sha1/visual match; `geuseis_mainalou.jpg` NOT FOUND), K4 text-link CTA. ADR-002 amended: home rail «Μέσα στο Τεύχος NN», guides only, 4:5. Desktop margin time markers (≥1024px), fixed 64px chapter rhythm, cover inner padding 32px (caps kept on cover), unnecessary `·` removed, legacy home rows deleted, colophon rewritten as «Σημειώσεις έκδοσης» with AI disclosure `#pos-grafoume`. Verified in browser: 1440 + 390, 0 overflow, markers inline on mobile. Preview 46bf5d3e promoted to production | `a53bd8d` |
 | 4 | **ADR-003 follow-up: no faux bold + `terracotta` alias retired.** Literata loads 400/500 only, so every Literata `font-bold`/`font-extrabold`/`font-semibold` → `font-medium` (500) and a base rule `strong, b { font-weight: 500; }` overrides Tailwind preflight `bolder`. Inter `.pop-chip` stays 600 (Inter loads 600). `terracotta` → `brand-ink` in all classes and CSS vars; alias removed from `tailwind.config.mjs` + `global.css`. `SaveTripModal`/`PhotoLightbox` used undefined `--color-*` vars and fell back to old red `#b23117`; now point to ADR-003 vars. Print page `/guides/<slug>/print/` loaded no webfont and kept the old palette: added Literata/Inter link, headings 500, `#E5DFD1`→`#F7F5F0`, `#B23117`→`#3B0A45`, `#070606`/`rgba(7,6,6)`→ink. Verified: Playwright computed weight 700/800 → 500 on home/issue/guide/print; pixel diff only on headings (1.2–1.9%); zoomed crop shows thinner strokes, no reflow. Preview `27c9967e` approved by owner and promoted | *(this commit)* |
 | 4 | **Guide typography gate moved to the surface that ships.** `site-pipeline/scripts/audit-guides.mjs` (R-026) audited `guides-site/dist` — a retired ADR-002 surface — while the guides a reader actually loads (`dist/guides/<slug>/`) had **no** typography check. Added `scripts/audit-guides.mjs` here: `magazine.greek-guillemets`, `magazine.raw-markdown`, `magazine.no-raw-i18n`. Domain guard (`nastaz-guide.gr`) stops the `guide.` key prefix from failing a clean page. Proven able to fail: injected straight quote → exit 1; missing `dist/guides` → exit 2; clean build → 3 pass / exit 0. Wired as `npm run audit:guides` + `npm run verify` (build then gate). | *(this commit)* |
+
+| 5 | OG/Twitter cards + `rel=canonical` in `BaseLayout`; 1200×630 WebP share images via `getImage()` | *(this commit)* |
+| 5 | Guide prev/next from the issue's `publish.order` sequence; back-link now targets the real issue number | *(this commit)* |
 
 ## Next (in order)
 
@@ -139,3 +146,25 @@ Before the first tool call of every session:
 - **What:** `geuseis_mainalou.jpg` (guide 06 «Γεύσεις Μαινάλου», draft) replaced the uncredited image with **Τυροπιτάρι 0898** by C messier (CC BY-SA 4.0) from Wikimedia Commons. Downloaded via `Special:FilePath` (3840×2880), optimized to 1600px/235 KB progressive. `photo-credits.json` updated with author/license/source (rule: never guess author).
 - **Why:** the photo-credits gate required a sourced image before guide 06 publishes.
 - **Scope:** image + credits, build passed (8 pages). Next deploy brings it live.
+
+## 2026-12-09 — Phase 5: share cards and issue navigation
+
+**Why.** Two measurable gaps, both invisible inside the site and both hurting distribution: `grep 'og:'` returned **0** (every share on WhatsApp/Viber/Facebook was a bare link), and `Προηγούμεν/Επόμεν` returned **0** (a reader finishing Δημητσάνα had no path to Βυτίνα).
+
+**What shipped.**
+
+| Item | Detail |
+|---|---|
+| `BaseLayout` props | `image`, `type` (`website\|article`), `noindex` |
+| Canonical + robots | absolute `rel="canonical"` from `Astro.site`; `noindex, follow` when asked |
+| Open Graph | `og:type`, `og:site_name`, `og:locale=el_GR`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:alt` |
+| Twitter | `summary_large_image` when an image exists, else `summary` |
+| Share image | `getImage({width:1200,height:630,fit:'cover',format:'webp',quality:80})` per guide/issue/home |
+| Prev/next | merged md+json sequence sorted by `order`, identical to `/issues/01/` |
+| Back link | `Πίσω στο Τεύχος NN` computed from `parentIssue.data.number` (was hardcoded `01`) |
+
+**Verified in `dist/`.** Share images measured with PIL: `vytina 1200×630 122KB`, `dimitsana 1200×630 211KB`, `hero_mainalo 1200×630 152KB`. Canonical present on home, `/saved/`, `/colophon/`, `/issues/01/`. Sitemap contains **0** `print` URLs. `npm run audit:guides` → **3 pass, 0 fail across 4 pages**. Build: **8 pages**.
+
+**Rejected on evidence.** AstroPaper's Satori OG pipeline loads *Google Sans Code*; the Google Fonts CSS2 API for that family returns no `greek` or `greek-ext` range, so Greek titles would render as tofu boxes. Generated cards therefore need a Literata font buffer — deferred. Our own `config.ts` is already stricter than AstroPaper's (60+ fields, `venue_refs`, `fact_citations`), so nothing was borrowed from it. Starlight's pagination is ~20 lines of markup and CSS grid, not a dependency.
+
+**Known cost left untouched.** 14.2MB of images ship for 2 guides: `src/assets/` 7.6MB + a near-duplicate `public/images/` 7.5MB that only `SaveButton` reads. `menalo_trail.jpg` is 2.2MB and exists twice in `dist/`. Candidate for a later commit.
