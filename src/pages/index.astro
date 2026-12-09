@@ -24,6 +24,21 @@ const jsonRows = (await getCollection('guidesJson', (e) => !e.data.publish.draft
   .filter((e) => e.data.issue === currentIssue.slug || e.data.issue === issueNumber)
   .map((e) => ({ slug: e.id, order: e.data.publish.order, title: e.data.meta.title, subtitle: e.data.meta.subtitle, coverImage: e.data.publish.coverImage }));
 const publishedGuides = [...mdRows, ...jsonRows].sort((a, b) => a.order - b.order);
+
+// ADR-002 amendment (owner, 2026-12-09 · corrected): the issue note is NOT
+// a chapter, so it carries no chapter number. It is numbered (NN-00) — outside
+// the sequence — so the reader sees it precedes the chapters, which keep
+// their own numbers (02, 03) untouched.
+const railItems = [
+  {
+    href: `/issues/${issueNumber}/`,
+    order: 0,
+    title: currentIssue.data.region,
+    subtitle: currentIssue.data.summary,
+    coverImage: currentIssue.data.coverImage,
+  },
+  ...publishedGuides.map((g) => ({ ...g, href: `/guides/${g.slug}/` })),
+];
 const cover = resolveCover(currentIssue.data.coverImage);
 const ogImage = cover
   ? (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'webp', quality: 80 })).src
@@ -98,18 +113,19 @@ const ogImage = cover
     </div>
 
     <!-- ═══ RAIL «Μέσα στο Τεύχος» (ADR-003, amends ADR-002) ═══
-         Guides/villages only, 4:5 cards. NEVER individual venues. -->
-    {publishedGuides.length > 0 && (
+         Issue note as (NN-01) + published guides/villages, 4:5 cards.
+         NEVER individual venues. -->
+    {railItems.length > 0 && (
       <div class="container-editorial mt-12 md:mt-16">
         <h2 class="font-serif font-normal text-2xl md:text-3xl text-ink mb-6 md:mb-8">Μέσα στο Τεύχος {issueNumber}</h2>
         <ul class="issue-rail grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {publishedGuides.map((g) => {
+          {railItems.map((g) => {
             const img = g.coverImage ? resolveCover(g.coverImage) : undefined;
             const code = `(${issueNumber}-${String(g.order).padStart(2, '0')})`;
             const name = g.title.split(':')[0];
             return (
               <li>
-                <a href={`/guides/${g.slug}/`} class="group block">
+                <a href={g.href} class="group block">
                   <div class="relative aspect-[4/5] overflow-hidden bg-sand">
                     {img && <Image src={img} alt="" widths={[400, 800]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />}
                   </div>
@@ -120,9 +136,6 @@ const ogImage = cover
             );
           })}
         </ul>
-        <p class="mt-8 font-sans text-sm">
-          <a href={`/issues/${issueNumber}/`} class="inline-flex min-h-[44px] items-center gap-1.5 underline decoration-1 underline-offset-4 text-ink hover:text-brand-ink">Σημείωμα του Τεύχους <span aria-hidden="true">→</span></a>
-        </p>
       </div>
     )}
 

@@ -215,3 +215,22 @@ Before the first tool call of every session:
 **Nothing published broke.** Verified in `dist/`: home has 4 `<img>`, issue page 2, each guide 2. The covers actually referenced are `hero_mainalo`, `vytina`, `dimitsana` only. All three OG share cards still resolve (`og:image` present on home, issue, both guides). Every draft name returns **0** HTML hits.
 
 **⚠️ Rule for the next publication.** A draft guide's `coverImage` still points at `/images/<name>.jpg`, but the file now lives in `src/assets/drafts/` where the glob does not see it. When a draft ships, its cover must be **moved back** with `git mv src/assets/drafts/<name>.jpg src/assets/<name>.jpg` in the same commit that flips `draft: true` → false, or `resolveCover()` returns `undefined` and the page renders without a hero.
+
+## 2026-12-09 — Rail starts at (NN-00): the issue note is not a chapter
+
+**ADR-002 amendment (owner decision, corrected the same session).** The rail «Μέσα στο Τεύχος NN» previously listed **guides only**, so the reader could not see the note that opens the issue. The first fix numbered the note `(NN-01)`, which was **wrong**: the note is not a chapter, so it must not take a chapter number. The owner corrected it: the note is numbered **`(NN-00)`** — outside the sequence — and the chapters keep their own numbers untouched.
+
+**What changed.** `src/pages/index.astro` builds a `railItems` array instead of using `publishedGuides` directly:
+
+| # | Item | Cover | Href |
+|---|---|---|---|
+| `(NN-00)` | the issue note — `currentIssue.data.region` / `summary` | the issue cover (`hero_mainalo`) | `/issues/NN/` |
+| `(NN-02…)` | published guides, **their own numbers unchanged** | their own covers | `/guides/<slug>/` |
+
+Chapter numbers were **not** renumbered. `02-dimitsana` and `03-vytina` keep the numbers they were written with; the note simply sits before them as `00`, which is what the numbering was always reserving.
+
+The orphan link «Σημείωμα του Τεύχους →» below the rail was removed — the same destination is now the first card.
+
+**Still forbidden in the rail:** individual venues. The rail is issue note + guides, nothing else. A venue appears only inside a guide body as a spot.
+
+**Measured after a clean build.** `dist/index.html` rail codes: `(01-00)`, `(01-02)`, `(01-03)`. Orphan link occurrences: **0**. Rail cards: 3. `audit:guides` → **3 pass, 0 fail across 4 pages**.
