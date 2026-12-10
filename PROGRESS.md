@@ -5,7 +5,11 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
+**ADR-004 approved — hero as magazine cover (2026-12-10, documentation only).**
+
+The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **No layout code ships from this ADR yet** — implementation begins only on the owner's explicit GO. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
+
+**Previous — Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
 
 Every page now emits absolute `og:*` + `twitter:*` tags and a `rel="canonical"` link from `BaseLayout`. Guides, issue page and home pass a real 1200×630 WebP share card generated at build time via `getImage()`; print sheets stay `noindex`. Each guide ends with a prev/next pair derived from the same `publish.order` sequence the issue contents page uses, so the issue reads as a linear route.
 
