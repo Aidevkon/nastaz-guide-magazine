@@ -71,11 +71,6 @@ const ogImage = cardCover
 
           <!-- Left column: the issue itself, in type -->
           <div class="min-w-0">
-            <div class="flex items-baseline justify-between gap-4">
-              <span class="eyebrow !text-cream/90">Τεύχος {issueNumber}</span>
-              <span class="eyebrow !text-cream/70">{issueDate}</span>
-            </div>
-
             <a
               href={`/issues/${issueNumber}/`}
               class="group mt-7 inline-block"
@@ -104,12 +99,15 @@ const ogImage = cardCover
               </div>
             )}
 
-            <a
-              href={`/issues/${issueNumber}/`}
-              class="group mt-8 inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-medium !text-cream underline decoration-1 underline-offset-4 decoration-cream/50 hover:decoration-cream"
-            >
-              Άνοιξε το τεύχος <span aria-hidden="true">→</span>
-            </a>
+            <div class="mt-8 flex items-baseline justify-between gap-4">
+              <span class="eyebrow !text-cream/90">Τεύχος {issueNumber}</span>
+              <a
+                href={`/issues/${issueNumber}/`}
+                class="group inline-flex min-h-[44px] items-center gap-2 font-sans text-sm font-medium !text-cream underline decoration-1 underline-offset-4 decoration-cream/50 hover:decoration-cream"
+              >
+                Άνοιξε το τεύχος <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
 
           <!-- Right column: the cover, as a printed object -->

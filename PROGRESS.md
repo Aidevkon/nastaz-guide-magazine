@@ -224,6 +224,33 @@ Before the first tool call of every session:
 
 **⚠️ Rule for the next publication.** A draft guide's `coverImage` still points at `/images/<name>.jpg`, but the file now lives in `src/assets/drafts/` where the glob does not see it. When a draft ships, its cover must be **moved back** with `git mv src/assets/drafts/<name>.jpg src/assets/<name>.jpg` in the same commit that flips `draft: true` → false, or `resolveCover()` returns `undefined` and the page renders without a hero.
 
+## 2026-12-10 — Issue 01 page: photo out of the hero, inset in the note, page-turn, Vytina = 01
+
+**Owner-driven run of annotations on `/issues/01/` and `/`. Every change measured in the live DOM, not screenshots.**
+
+| # | Change | Where | Measured result |
+|---|---|---|---|
+| 1 | Hero photo removed, replaced by `--issue-accent` colour field | `src/pages/issues/[number].astro` | 0 `<img>` in hero; cream `#FAF8F2` on `#3B4D3B` = **8.34:1 (AAA)**; `<h1>` kept `sr-only` for semantics |
+| 2 | Green block removed entirely, only «← Πίσω στο τεύχος» remains | same | 0 hero sections; back link was first, then moved |
+| 3 | Back link moved to page end, **outside** the footer | same | link after `</article>` (3221px) and before `<footer>` (3425px) |
+| 4 | Border above back link removed — **but the first `replace(…,1)` hit the «Κεφάλαια» rule instead** (own bug, caught in `git diff`, fixed by full-string match) | same | «Κεφάλαια» keeps its `border-t`; back link has none |
+| 5 | Owner photo inserted **inside** the note as a 380px inset figure | `src/content/issues/01-orini-arkadia.md` + `global.css` | figure **380×538**, image **380×507**, image ratio 0.7500 = frame ratio 0.7500 → **0% crop**; caption 13px `earth-soft` |
+| 6 | `Σημείωμα του τεύχους` → **`Σημείωμα τεύχους`** | `[number].astro` | 1 occurrence new, 0 old |
+| 7 | `το αυτοκίνητο πάει πιο αργά` → **`το αυτοκίνητο σε πάει βελούδινα`** | `01-orini-arkadia.md` | 1 new, 0 old |
+| 8 | Eyebrow lifted ~2 lines, air added beneath | `[number].astro` | article `pt-6` (was `py-20` = 80px); eyebrow `mb-10` (was `mb-4`) |
+| 9 | **Footer spacing prop**: `mt-24` became a prop, issue page passes `mt-0` | `Footer.astro`, `BaseLayout.astro` | gap link→footer rule went **160px → 16px** |
+| 10 | Page-turn: **back left · next right**, same baseline | `[number].astro` | `flex justify-between`; both centreY **3154** (identical); back left 24px, next right 351px; gap to footer 16px |
+| 11 | **Vytina `publish.order` 3 → 1** | `03-vytina.json` | rail `(01-01) Βυτίνα`, `(01-02) Το νερό…`; issue CTA «**Κεφάλαιο 01 — Βυτίνα**»; guide page «Κεφάλαιο 01»; 0 occurrences of `Κεφάλαιο 03` or `(01-03)` anywhere in `dist` |
+| 12 | Home hero metadata row moved to the sign-off line | `index.astro` | top row `Τεύχος 01 · Δεκ 2026` **deleted**; bottom row is `Τεύχος 01` (left, 48px) · `Άνοιξε το τεύχος →` (right, 327px), same line; `Δεκ 2026` = 0 |
+
+**The order is a field, not a filename.** `03-vytina.json` keeps its filename and `/guides/03-vytina/` keeps its URL; only `publish.order` moved to 1. Renaming would break the PDF path, external links and the site-pipeline `micrositeUrl`.
+
+**Assets.** The owner's photo entered as `src/assets/media/mainalo-stone-room.png` (lossless master, 864×1152, outside the eager `cover.ts` glob) and ships as `public/images/issue-01/mainalo-stone-room.webp` (243 KB). The note references the **webp directly** — it is not a `coverImage`, so `resolveCover()` and the OG card are untouched: **social share still uses `hero_mainalo`**.
+
+**Gates.** build 8 pages · `audit:guides` **3 pass / 0 fail across 4 pages** · hero contrast 8.34:1 (AAA) · zero horizontal overflow at 390 and 712.
+
+**Not done, by owner instruction.** No commit of previews and **no production deploy** in this run — the live site still serves the pre-session version.
+
 ## 2026-12-09 — Rail starts at (NN-00): the issue note is not a chapter
 
 **ADR-002 amendment (owner decision, corrected the same session).** The rail «Μέσα στο Τεύχος NN» previously listed **guides only**, so the reader could not see the note that opens the issue. The first fix numbered the note `(NN-01)`, which was **wrong**: the note is not a chapter, so it must not take a chapter number. The owner corrected it: the note is numbered **`(NN-00)`** — outside the sequence — and the chapters keep their own numbers untouched.

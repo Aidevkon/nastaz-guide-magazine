@@ -13,6 +13,8 @@ interface Props {
   type?: 'website' | 'article';
   /** Print sheets and utility pages stay out of the index. */
   noindex?: boolean;
+  /** Extra spacing above the footer. Default 'mt-24'; issue pages pass 'mt-0'. */
+  footerSpacing?: string;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   image,
   type = 'website',
   noindex = false,
+  footerSpacing = 'mt-24',
 } = Astro.props;
 
 // Social crawlers need absolute URLs; Astro.url is relative in SSG.
@@ -74,7 +77,7 @@ const ogImage = image ? new URL(image, site).href : undefined;
       <main class="flex-1">
         <slot />
       </main>
-      <Footer />
+      <Footer spacing={footerSpacing} />
       <PhotoLightbox />
       <SaveTripModal />
     </div>

@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { resolveCover } from '../../lib/cover';
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -41,36 +41,18 @@ const ogImage = cover
   title={`Τεύχος ${issueNumber}: ${issue.data.region} — Nastaz Guide`}
   description={issue.data.summary}
   image={ogImage}
+  footerSpacing="mt-0"
 >
-  <!-- ═══ ISSUE HEADER ═══ -->
-  <section class="relative">
-    <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
-      <Image src={cover} alt="" class="absolute inset-0 h-full w-full object-cover" />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
-
-      <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
-        <a
-          href="/"
-          class="eyebrow text-cream/70 hover:text-cream transition-colors mb-4 inline-flex min-h-[44px] items-center gap-2"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Εξώφυλλο</span>
-        </a>
-        <div class="eyebrow text-cream/80 mb-3">Τεύχος {issueNumber}</div>
-        <h1 class="font-display font-medium uppercase text-display-cond leading-[0.95] tracking-tight mb-3 md:mb-4 max-w-4xl !text-[#FAF8F2]">
-          {issue.data.region}
-        </h1>
-        <p class="text-lead text-cream/90 max-w-2xl leading-relaxed">
-          {issue.data.subtitle}
-        </p>
-      </div>
-    </div>
+  <!-- ═══ ISSUE HEADER — semantics only (ADR-004 hero removed; link moved to page end) ═══ -->
+  <section class="relative" data-issue={issueNumber}>
+    <!-- Kept for document semantics and screen readers; no visual weight. -->
+    <h1 class="sr-only">Τεύχος {issueNumber}: {issue.data.region}</h1>
   </section>
 
   <!-- ═══ EDITORIAL LETTER (the body of the page) ═══ -->
-  <article class="container-editorial py-20 md:py-32">
+  <article class="container-editorial pt-6 pb-6 md:pt-10 md:pb-8">
     <div class="max-w-[62ch] mx-auto">
-      <div class="eyebrow text-earth mb-4">Σημείωμα του τεύχους</div>
+      <div class="eyebrow text-earth mb-10">Σημείωμα τεύχους</div>
       <h2 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">
         Γιατί η {issue.data.region}
       </h2>
@@ -102,4 +84,26 @@ const ogImage = cover
       )}
     </div>
   </article>
+
+  <!-- ═══ PAGE-END PAGE-TURN: back (left) · next chapter (right) ═══ -->
+  <div class="container-editorial">
+    <div class="max-w-[62ch] mx-auto pt-8 pb-4 md:pb-6 flex items-center justify-between gap-4">
+      <a
+        href="/"
+        class="eyebrow text-earth hover:text-brand-ink transition-colors inline-flex min-h-[44px] items-center gap-2"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Πίσω στο τεύχος</span>
+      </a>
+      {firstGuide && (
+        <a
+          href={`/guides/${firstGuide.slug}/`}
+          class="eyebrow text-earth hover:text-brand-ink transition-colors inline-flex min-h-[44px] items-center gap-2 text-right"
+        >
+          <span>Επόμενο</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </div>
 </BaseLayout>

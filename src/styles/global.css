@@ -105,6 +105,28 @@
     color: var(--ink-heading, #181818);
   }
 
+  /* ─── Editorial inset figure (issue 01 note) ─── */
+  .prose-editorial .editorial-inset {
+    margin: 2.5rem auto;
+    max-width: 380px;
+    width: 100%;
+  }
+  .prose-editorial .editorial-inset img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    display: block;
+  }
+  .prose-editorial .editorial-inset figcaption {
+    margin-top: 0.75rem;
+    font-family: theme('fontFamily.sans');
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--earth-soft);
+    text-align: center;
+  }
+
   /* ─── Pull quote ─── */
   .pull-quote {
     font-family: theme('fontFamily.serif');
