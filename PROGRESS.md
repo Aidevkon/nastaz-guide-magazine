@@ -5,9 +5,11 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**ADR-004 approved — hero as magazine cover (2026-12-10, documentation only).**
+**ADR-004 shipped — home hero is now a magazine cover (2026-12-10).**
 
-The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **No layout code ships from this ADR yet** — implementation begins only on the owner's explicit GO. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
+The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **Implemented (owner GO, same day):** `src/pages/index.astro` now renders a split `7fr 5fr` grid — left column carries the issue in type (eyebrow row, `Πού πάμε;` as the single `<h1>`, region, leadHook, published-guide list with real titles, reading-gate CTA), right column carries a portrait `3:4` cover card (`max-width:440px`, CSS spine via `::before`, cast shadow) with HTML cover typography (`nastaz` masthead, `Τεύχος 01`, region, `poeticDistance`) over two contrast scrims. Only `--issue-accent` varies per issue (`#3B4D3B` for 01, measured 8.34:1 on cream = AAA). The old full-bleed hero (16/10, `sepia`, `object-bottom`) is gone. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
+
+**Assets for the cover (2026-12-10):** `src/assets/mainalo_winter_window.jpg` (864×1152, exactly 3:4, JPEG q92 4:4:4, 201 KB) is the build input the eager `cover.ts` glob can see; the lossless PNG master stays in `src/assets/media/` **outside** the glob. The Astro build emits the only `.webp` (440w = 33 KB, 864w = 103 KB). Render verification: face ratio 0.7500 at both breakpoints, zero horizontal overflow (1440 and 390), one `<h1>`, Literata cream 80px/40px. Gates: build 8 pages · `audit:guides` 3 pass/0 fail · `a11y` 0 violations across 5 pages.
 
 **Previous — Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
 
