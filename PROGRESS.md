@@ -5,7 +5,17 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Guides open in type, photos move inside; rail numbers are chapter-only (2026-12-11, owner directive).**
+**Hero issue number is `Τεύχος #01`, centred above the cover card on mobile (2026-12-11, owner directive).**
+
+The home hero carried the issue number at the **bottom** of the left column, sharing a row with «Άνοιξε το τεύχος →». Because the cover card is `order-first` on mobile, that put the number *last* — after the photo, after the contents list. It now rises above the headline, and the hash returns where it belongs: the **issue** is the object, so `#` names it (it was removed from the chapter rail earlier for exactly that reason).
+
+- **Mobile:** a centred `Τεύχος #01` sits above the cover card, outside the grid. The masthead's own `Τεύχος 01` is `md:`-only, so the card never shows two.
+- **Desktop:** `Τεύχος #01` sits above the `<h1>`, left-aligned with the type column; the masthead keeps its label.
+- **«Άνοιξε το τεύχος →» does not move** (owner choice A): it stays at the bottom, now `justify-end` alone, and remains the reading gate.
+
+Measured: mobile 390 — label centred (7.5px), `labelAboveCard: true`, masthead hidden, one visible «Τεύχος», zero horizontal overflow. Desktop 1440 — label 253px, h1 310px, `labelAboveH1: true`, masthead visible, link right-aligned.
+
+**Previous — Guides open in type, photos move inside; rail numbers are chapter-only (2026-12-11, owner directive).**
 
 Owner decisions this session, all implemented and live-verified on a Cloudflare preview:
 
@@ -106,6 +116,8 @@ What is **not yet done** before the pilot is publicly shippable:
 | 6 | **Δημητσάνα retitled** to «Δημητσάνα: Το Νερό Που Έφτιαχνε Μπαρούτι» so both published guides share the `<Place>: <Phrase>` schema. | this commit |
 | 6 | **Vytina cover photograph replaced** with the owner's own shot of the village shop (`vytina-shop.jpg`, q92 4:4:4 from an 864×1152 PNG master in `src/assets/media/`, outside the `cover.ts` glob). The Wikimedia «G Da» credit correctly disappears with the file it credited. | this commit |
 | 6 | **Rail coordinates are chapter-only** — `00.` `01.` `02.` — because the rail already sits under «Μέσα στο Τεύχος NN». Removed the issue prefix from the single generator in `index.astro`. Also removed `split(':')[0]` from the rail **and** the hero contents list, which had been truncating titles. | this commit |
+
+| 6 | **Home hero issue number → `Τεύχος #01` above the headline.** Mobile: centred above the cover card (masthead label `md:`-only, so never doubled). Desktop: above the `<h1>`, left-aligned; masthead keeps its own. The bottom `Τεύχος 01` span is gone and the «Άνοιξε το τεύχος →» link stays bottom-right alone (owner choice A). Verified 390 + 1440: label centred/above card, no overflow, one visible issue number on mobile. | this commit |
 
 ## Next (in order)
 
