@@ -149,84 +149,38 @@ const ogImage = cover
 // ─── Saved-trip thumbnail (600×450, WebP) ───
 // SaveButton persists this URL in localStorage, so it must be a real served
 // file — not the logical "/images/x.jpg" key that resolveCover() consumes.
+// Alt text describes what the photograph shows. A cover title is not alt text.
+const photoAlt = 'Πετρόκτιστο μαγαζί στη Βυτίνα με ξύλινο πάγκο, βάζα με μέλι και μαρμελάδες, ξηρούς καρπούς και βότανα.';
 const savedCover = cover
   ? (await getImage({ src: cover, width: 600, height: 450, fit: 'cover', format: 'webp', quality: 75 })).src
   : pub.coverImage;
 ---
 
 <BaseLayout title={`${title} — Nastaz Guide`} description={description} image={ogImage} type="article">
-  <section class="relative">
-    <div class="relative aspect-[16/10] md:aspect-[16/9] bg-sand overflow-hidden">
-      <Image src={cover} alt={title} class="absolute inset-0 h-full w-full object-cover cursor-zoom-in" data-lightbox data-caption={title} />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
-      <div class="container-editorial absolute inset-0 flex flex-col justify-end pb-12 md:pb-16 text-cream">
-        {parentIssue && parentIssueNumber && (
-          <a
-            href={`/issues/${parentIssueNumber}/`}
-            class="eyebrow text-cream/70 hover:text-cream transition-colors mb-4 inline-flex min-h-[44px] items-center gap-2 self-start"
-          >
-            <span aria-hidden="true">←</span>
-            <span>Τεύχος {parentIssueNumber}: {parentIssue.data.region}</span>
-          </a>
-        )}
-        <div class="eyebrow text-cream/80 mb-3">Κεφάλαιο {String(chapterOrder).padStart(2, '0')}, {category}</div>
-        <h1 class="font-serif font-medium text-[clamp(2.25rem,4vw,2.75rem)] leading-[1.15] mb-4 max-w-3xl !text-[#FAF8F2]">{title}</h1>
-        <!-- K1 (ADR-003 / Kinfolk): dek — one quiet italic serif line under the title -->
-        <p class="dek font-serif italic font-normal text-lg md:text-xl text-cream/90 max-w-2xl leading-snug">{leadHook}</p>
-      </div>
+  <!-- ═══ ADR-004 amendment: guide opens in type, the photo confirms the scene ═══ -->
+  <section class="container-editorial pt-10 md:pt-14">
+    {parentIssue && parentIssueNumber && (
+      <a
+        href={`/issues/${parentIssueNumber}/`}
+        class="eyebrow text-earth hover:text-brand-ink transition-colors mb-6 inline-flex min-h-[44px] items-center gap-2"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Τεύχος {parentIssueNumber}: {parentIssue.data.region}</span>
+      </a>
+    )}
+    <div class="eyebrow text-earth mb-3">Κεφάλαιο {String(chapterOrder).padStart(2, '0')}, {category}</div>
+    <h1 class="font-serif font-medium text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.12] mb-5 max-w-[18ch]">{title}</h1>
+    <!-- K1 (ADR-003 / Kinfolk): dek — one quiet italic serif line under the title -->
+    <p class="dek font-serif italic font-normal text-lg md:text-xl text-earth max-w-[46ch] leading-snug">{leadHook}</p>
+    <div class="mt-8 flex flex-wrap items-center gap-3 text-xs text-earth">
+      <SaveButton slug={guideSlug} title={title} subtitle={subtitle} coverImage={savedCover} />
+      {pub.downloadable && (
+        <a href={`/guides/${guideSlug}/print/`} class="inline-flex min-h-[44px] items-center gap-1 hover:text-brand-ink transition-colors">
+          <span aria-hidden="true">⎙</span> Εκτύπωση ή PDF
+        </a>
+      )}
     </div>
   </section>
-
-  <!-- ═══ ROADTRIP PILLS ═══ -->
-  {(pub.distance || pub.driveTime) && (
-    <section class="container-editorial -mt-6 md:-mt-8 relative z-10">
-      <div class="flex flex-wrap gap-3 md:gap-4">
-        {pub.distance && (
-          <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
-            <span class="eyebrow text-earth">Απόσταση</span>
-            <span class="font-serif text-lg font-medium text-ink">{pub.distance}</span>
-          </div>
-        )}
-        {pub.driveTime && (
-          <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
-            <span class="eyebrow text-earth">Οδήγηση</span>
-            <span class="font-serif text-lg font-medium text-ink">{pub.driveTime}</span>
-          </div>
-        )}
-      </div>
-    </section>
-  )}
-
-  <!-- ═══ VIBE CHECK ═══ -->
-  {pub.vibeCheck && (
-    <section class="container-editorial mt-10 md:mt-14">
-      <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
-        <div class="eyebrow text-brand-ink mb-4">Vibe check</div>
-        <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 text-sm">
-          <div>
-            <dt class="eyebrow text-earth mb-1">Εποχή</dt>
-            <dd class="font-medium leading-relaxed">{pub.vibeCheck.bestSeason}</dd>
-          </div>
-          <div>
-            <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
-            <dd class="font-medium leading-relaxed">{pub.vibeCheck.idealFor.join(', ')}</dd>
-          </div>
-          <div>
-            <dt class="eyebrow text-earth mb-1">Tip</dt>
-            <dd class="font-medium leading-relaxed">{pub.vibeCheck.insiderWarning}</dd>
-          </div>
-        </dl>
-        <div class="mt-6 pt-4 border-t border-earth/20 flex flex-wrap items-center gap-3 text-xs text-earth">
-          <SaveButton slug={guideSlug} title={title} subtitle={subtitle} coverImage={savedCover} />
-          {pub.downloadable && (
-            <a href={`/guides/${guideSlug}/print/`} class="inline-flex min-h-[44px] items-center gap-1 hover:text-brand-ink transition-colors">
-              <span aria-hidden="true">⎙</span> Εκτύπωση ή PDF
-            </a>
-          )}
-        </div>
-      </div>
-    </section>
-  )}
 
   <article class="container-editorial pt-12 md:pt-16 pb-16 md:pb-24">
     <!-- K3 (ADR-003 / Kinfolk): honest credits. AI disclosure lives on /colophon/. -->
@@ -243,9 +197,61 @@ const savedCover = cover
       )}
     </dl>
     <div class="prose-editorial">
-      {isJson && jsonGuide ? <GuideJsonBody entry={jsonGuide} /> : <Content />}
+      {isJson && jsonGuide ? (
+        <GuideJsonBody
+          entry={jsonGuide}
+          inset={cover ? { src: cover, alt: photoAlt } : null}
+        />
+      ) : (
+        <Content />
+      )}
     </div>
   </article>
+
+  <!-- ═══ END MATTER: πρακτικές + vibe check (owner: «στο τέλος») ═══ -->
+  {(pub.distance || pub.driveTime || pub.vibeCheck) && (
+    <section class="container-editorial pb-16 md:pb-24">
+      <div class="border-t border-earth/20 pt-10 md:pt-12">
+        {(pub.distance || pub.driveTime) && (
+          <div class="flex flex-wrap gap-3 md:gap-4 mb-8">
+            {pub.distance && (
+              <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
+                <span class="eyebrow text-earth">Απόσταση</span>
+                <span class="font-serif text-lg font-medium text-ink">{pub.distance}</span>
+              </div>
+            )}
+            {pub.driveTime && (
+              <div class="bg-cream border border-earth/20 rounded-full px-5 py-3 flex items-baseline gap-3">
+                <span class="eyebrow text-earth">Οδήγηση</span>
+                <span class="font-serif text-lg font-medium text-ink">{pub.driveTime}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {pub.vibeCheck && (
+          <div class="bg-sand border border-earth/20 rounded-sm p-6 md:p-8">
+            <div class="eyebrow text-brand-ink mb-4">Vibe check</div>
+            <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 text-sm">
+              <div>
+                <dt class="eyebrow text-earth mb-1">Εποχή</dt>
+                <dd class="font-medium leading-relaxed">{pub.vibeCheck.bestSeason}</dd>
+              </div>
+              <div>
+                <dt class="eyebrow text-earth mb-1">Ιδανικό για</dt>
+                <dd class="font-medium leading-relaxed">{pub.vibeCheck.idealFor.join(', ')}</dd>
+              </div>
+              <div>
+                <dt class="eyebrow text-earth mb-1">Tip</dt>
+                <dd class="font-medium leading-relaxed">{pub.vibeCheck.insiderWarning}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+
 
   {stops.length > 0 && (
     <section class="container-editorial pb-16 md:pb-24">

@@ -127,6 +127,26 @@
     text-align: center;
   }
 
+  /* ─── Guide opening inset: after the first paragraph, natural ratio (0% crop) ─── */
+  .prose-editorial .guide-inset {
+    margin: 2.5rem auto;
+    max-width: 420px;
+    width: 100%;
+  }
+  .prose-editorial .guide-inset img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .prose-editorial .guide-inset figcaption {
+    margin-top: 0.75rem;
+    font-family: theme('fontFamily.sans');
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--earth-soft);
+    text-align: center;
+  }
+
   /* ─── Pull quote ─── */
   .pull-quote {
     font-family: theme('fontFamily.serif');

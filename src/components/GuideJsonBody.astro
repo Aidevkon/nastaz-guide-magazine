@@ -10,12 +10,15 @@
  * physical_transition, checks) stay unrendered by design.
  */
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 
 interface Props {
   entry: CollectionEntry<'guidesJson'>;
+  /** Opening inset — rendered after the first paragraph, natural ratio (0% crop). */
+  inset?: { src: ImageMetadata; alt: string; caption?: string } | null;
 }
 
-const { entry } = Astro.props;
+const { entry, inset = null } = Astro.props;
 const d = entry.data;
 
 const NOTE_LABELS: Record<string, string> = {
@@ -49,6 +52,19 @@ const openingRest = sentenceMatch ? sentenceMatch[2] : sceneText;
 
 <p class="time-marker">{d.opening.time_and_place}</p>
 <p class="opening">{openingLead && <em>{openingLead}</em>}{openingLead ? ' ' : ''}{openingRest}</p>
+{inset && (
+  <figure class="guide-inset">
+    <Image
+      src={inset.src}
+      alt={inset.alt}
+      width={840}
+      loading="eager"
+      decoding="async"
+      data-lightbox
+      data-caption={inset.caption ?? inset.alt}
+    />
+  </figure>
+)}
 {d.opening.art_direction_note && (
   <aside class="art-note">
     <span class="eyebrow">Σημείωμα φωτογραφίας</span>

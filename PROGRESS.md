@@ -5,7 +5,20 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**ADR-004 shipped — home hero is now a magazine cover (2026-12-10).**
+**Guides open in type, photos move inside; rail numbers are chapter-only (2026-12-11, owner directive).**
+
+Owner decisions this session, all implemented and live-verified on a Cloudflare preview:
+
+1. **Guide pages open with prose, not a photograph** (same principle as the issue note). The full-bleed hero is gone; `<h1>` + dek + the first paragraph come first, then the cover photo as a centred `380px` inset with its natural aspect ratio (Vytina 3:4, Dimitsana 4:3), then the body. This removes the 16:9 frame's permanent **53–58% portrait crop** outright. On mobile the photo rises to sit after the first paragraph (`order-*` only; DOM order and the single `<h1>` are unchanged for assistive tech). Both published guides change together — never one guide type-first and another photo-first.
+2. **Road-trip pills and the Vibe check move to the end of the article** (owner choice: «στο τέλος»), after the body and Πηγές, before the Στάσεις section. Sticky side column was rejected.
+3. **Guide titles follow one `<Place>: <Phrase>` schema.** Δημητσάνα is now «Δημητσάνα: Το Νερό Που Έφτιαχνε Μπαρούτι», matching «Βυτίνα: Πέτρα, Δάσος και Κρύος Αέρας».
+4. **The rail belongs to the issue, so its numbers are chapter-only:** `00.` `01.` `02.` — no issue prefix, no parentheses, no dash, no `#`. The section heading «Μέσα στο Τεύχος 01» already names the issue.
+5. **Never `split(':')` a title for display.** Both the rail and the hero contents list truncated at the colon, which silently ate «Δημητσάνα:» once the new title schema landed. Both now render the full title.
+6. **Hero metadata row dissolved:** «Τεύχος 01» sits left and «Άνοιξε το τεύχος →» right on one baseline; «Δεκ 2026» is gone.
+
+Gate: build 8 pages · `audit:guides` 3 pass / 0 fail · live HTTP 200 on `/`, `/issues/01/`, `/guides/03-vytina/`, `/guides/02-dimitsana/` · zero `(01-XX)` and zero `01.NN` left anywhere in `dist/`.
+
+**Previous — ADR-004 shipped — home hero is now a magazine cover (2026-12-10).**
 
 The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **Implemented (owner GO, same day):** `src/pages/index.astro` now renders a split `7fr 5fr` grid — left column carries the issue in type (eyebrow row, `Πού πάμε;` as the single `<h1>`, region, leadHook, published-guide list with real titles, reading-gate CTA), right column carries a portrait `3:4` cover card (`max-width:440px`, CSS spine via `::before`, cast shadow) with HTML cover typography (`nastaz` masthead, `Τεύχος 01`, region, `poeticDistance`) over two contrast scrims. Only `--issue-accent` varies per issue (`#3B4D3B` for 01, measured 8.34:1 on cream = AAA). The old full-bleed hero (16/10, `sepia`, `object-bottom`) is gone. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
 
@@ -88,6 +101,11 @@ What is **not yet done** before the pilot is publicly shippable:
 | 5 | Remove `public/images/` (7.5MB) — SaveButton now persists an optimised 600×450 WebP; `saved.astro` drops legacy `/images/` thumbs | *(this commit)* |
 
 | 5 | Draft covers moved to `src/assets/drafts/` (outside the non-recursive cover glob) — `dist/` 7.6MB → **2.5MB**, 0 JPEG | *(this commit)* |
+
+| 6 | **Guide opening restructured — prose first, photo inside.** Hero removed from `[slug].astro`; cover photo renders as a `380px` centred inset after the first paragraph at its natural aspect ratio (Vytina 3:4, Dimitsana 4:3, both 0% crop), with an `order-*` mobile swap so the photo follows the first paragraph on a phone. Road-trip pills + Vibe check moved after Πηγές, before Στάσεις. Alt text rewritten from the article title to a real description. `global.css` gains `.editorial-inset`. | `749873d` + this commit |
+| 6 | **Δημητσάνα retitled** to «Δημητσάνα: Το Νερό Που Έφτιαχνε Μπαρούτι» so both published guides share the `<Place>: <Phrase>` schema. | this commit |
+| 6 | **Vytina cover photograph replaced** with the owner's own shot of the village shop (`vytina-shop.jpg`, q92 4:4:4 from an 864×1152 PNG master in `src/assets/media/`, outside the `cover.ts` glob). The Wikimedia «G Da» credit correctly disappears with the file it credited. | this commit |
+| 6 | **Rail coordinates are chapter-only** — `00.` `01.` `02.` — because the rail already sits under «Μέσα στο Τεύχος NN». Removed the issue prefix from the single generator in `index.astro`. Also removed `split(':')[0]` from the rail **and** the hero contents list, which had been truncating titles. | this commit |
 
 ## Next (in order)
 

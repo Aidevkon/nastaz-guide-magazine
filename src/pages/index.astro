@@ -93,7 +93,7 @@ const ogImage = cardCover
                 <p class="eyebrow mb-2 !text-cream/60">Μέσα στο τεύχος</p>
                 <ul class="space-y-1.5">
                   {publishedGuides.map((g) => (
-                    <li class="font-sans text-sm !text-cream/85 leading-snug">{g.title.split(':')[0]}</li>
+                    <li class="font-sans text-sm !text-cream/85 leading-snug">{g.title}</li>
                   ))}
                 </ul>
               </div>
@@ -157,8 +157,10 @@ const ogImage = cardCover
         <ul class="issue-rail grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {railItems.map((g) => {
             const img = g.coverImage ? resolveCover(g.coverImage) : undefined;
-            const code = `(${issueNumber}-${String(g.order).padStart(2, '0')})`;
-            const name = g.title.split(':')[0];
+            // Chapter number only: `01.` — the rail already belongs to the issue.
+            const code = `${String(g.order).padStart(2, '0')}.`;
+            // Full title: the place name and the phrase are one heading, never split.
+            const name = g.title;
             return (
               <li>
                 <a href={g.href} class="group block">
