@@ -10,6 +10,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The SAME module the page imports. Render and gate cannot drift apart.
+import { sortEntries } from '../src/lib/index-order.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf-8');
@@ -101,6 +103,50 @@ if (existsSync(distPath)) {
   check('G5', 'No phone numbers', phone === 0, `${phone} matches`);
   check('G6', 'No ratings or review counts', rating === 0, `${rating} matches`);
   check('G7', 'ItemList JSON-LD present', itemList > 0, `${itemList} matches`);
+
+  // ─── G9: rendered row order equals the editor's JSON order (ADR-005 P4) ───
+  // The array order in villages/<slug>.json IS the reading order. An optional
+  // `order` lifts an entry. Nothing re-sorts by category or name — a place's
+  // best reason to be visited must never be buried by its label.
+  let orderViolations = 0;
+  const orderDetail = [];
+  for (const f of villageFiles) {
+    const v = JSON.parse(read(`src/content/villages/${f}`));
+    const slug = f.replace(/\.json$/, '');
+    // The same sortEntries the page renders with: tier, then `order`, then file.
+    const expected = sortEntries(v.entries ?? []).map((e) => e.name);
+
+    // Slice the rendered section for this village and pull its row names in order.
+    // Careful: the section carries `id="village-<slug>"` AND its heading carries
+    // `id="village-<slug>-heading"`. Matching the bare prefix would find the
+    // heading of the SAME village and cut the section to nothing. Match the
+    // exact quoted slug, and end at the next village's exact section id.
+    const marker = `id="village-${slug}"`;
+    const start = html.indexOf(marker);
+    if (start === -1) continue;
+    const sectionStarts = villageFiles
+      .map((vf) => html.indexOf(`id="village-${vf.replace(/\.json$/, '')}"`))
+      .filter((p) => p > start)
+      .sort((a, b) => a - b);
+    const end = sectionStarts.length > 0 ? sectionStarts[0] : undefined;
+    const section = html.slice(start, end);
+    const rendered = [...section.matchAll(
+      /<div class="font-serif text-lg md:text-xl leading-tight text-ink">\s*([^<]+?)\s*<\/div>/g,
+    )].map((m) => m[1].trim());
+
+    if (rendered.length !== expected.length || rendered.some((n, i) => n !== expected[i])) {
+      orderViolations++;
+      orderDetail.push(`${v.name}: rendered ≠ json`);
+    } else {
+      orderDetail.push(`${v.name}: ${rendered.length} in tier order ✓`);
+    }
+  }
+  check(
+    'G9',
+    'Row order is the editor\'s order, never a category or name sort',
+    orderViolations === 0 && villageFiles.length > 0,
+    orderDetail.join(' · ') || 'no villages',
+  );
 
   // ─── Issue page must carry no index ───
   const issuePath = join(root, 'dist/issues/01/index.html');

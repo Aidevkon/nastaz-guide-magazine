@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SaveButton from '@/components/SaveButton.astro';
+import { sortEntries } from '@/lib/index-order.mjs';
 
 /**
  * Ευρετήριο — the curation layer (ADR-005).
@@ -26,27 +27,16 @@ for (const v of await getCollection('venues')) {
   venueMap.set(v.data.slug, v.data.micrositeUrl);
 }
 
-const CATEGORY_ORDER = [
-  'Φαγητό',
-  'Καφές',
-  'Ποτό',
-  'Αγορά',
-  'Κρασί',
-  'Δραστηριότητα',
-  'Διαδρομή',
-  'Αξιοθέατο',
-  'Κληρονομιά',
-  'Διαμονή',
-];
-
+/**
+ * Order comes from ONE place: `src/lib/index-order.mjs` (ADR-005 P4).
+ *
+ * Tier first — a place before a business — then the editor's optional `order`,
+ * then the file's own array position. The same module sorts this page and
+ * verifies it in the audit (gate G9), so render and gate can never disagree.
+ */
 const groups = villages
   .map((village) => {
-    const entries = [...village.data.entries].sort((a, b) => {
-      const ca = CATEGORY_ORDER.indexOf(a.category);
-      const cb = CATEGORY_ORDER.indexOf(b.category);
-      if (ca !== cb) return (ca === -1 ? 99 : ca) - (cb === -1 ? 99 : cb);
-      return a.id.localeCompare(b.id);
-    });
+    const entries = sortEntries(village.data.entries);
     return {
       slug: village.id,
       name: village.data.name,

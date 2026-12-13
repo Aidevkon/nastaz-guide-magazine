@@ -270,6 +270,11 @@ const villagesCollection = defineCollection({
             .default(null),
           /** Provenance tag into arkadia_kb. Never rendered. */
           fact_id: z.string().nullable().default(null),
+          /**
+           * Optional editorial lift. Absent = keep the array position.
+           * Order belongs to the editor (ADR-005 P4), never to a category sort.
+           */
+          order: z.number().nullable().default(null),
         }),
       )
       .default([]),
