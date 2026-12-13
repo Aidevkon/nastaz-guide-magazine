@@ -329,6 +329,8 @@ const mapsCollection = defineCollection({
       name: z.string(),
       ele: z.number().int(),
       eleOsm: z.number().int().nullable().default(null),
+      /** ΓΥΣ/ΕΛΣΤΑΤ measures the settlement seat. Note explains a peak inside it. */
+      eleNote: z.string().optional(),
       lat: z.number().nullable().default(null),
       lng: z.number().nullable().default(null),
       primary: z.boolean().default(false),
@@ -347,6 +349,8 @@ const mapsCollection = defineCollection({
     })).default([]),
     source: z.string(),
     elevationChecked: z.string(),
+    /** e.g. «ΓΥΣ / ΕΛΣΤΑΤ — υψόμετρο έδρας οικισμού». Rendered with the tables. */
+    elevationAuthority: z.string().optional(),
     note: z.string().optional(),
   }),
 });
