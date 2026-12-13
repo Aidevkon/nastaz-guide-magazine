@@ -5,91 +5,20 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Ο Δείκτης (ADR-005) ζει: `/evretirio/` ανά περιοχή → χωριό, με contents block και selector «Συνέχεια» στο τέλος κάθε χωριού (2026-12-13, owner directive).**
+**Το τεύχος είναι ΘΕΜΑΤΟΛΟΓΙΟ: 19 θέματα σε 6 ενότητες, με τον χάρτη ως θέμα #4 (2026-12-13, owner directive).**
 
-Ο **Δείκτης** είναι η επιμέλεια της περιοχής, το κεφάλαιο είναι η αφήγηση. Η σελίδα χτίζεται **από τα `villages/*.json`, ποτέ από τα guides**. Δύο χωριά, δύο περιοχές φάκελοι, 21 στάσεις.
+Το `/issues/01/` δεν δείχνει πια πρόζα — δείχνει **board**. Η πρόζα μετακόμισε αυτούσια στο θέμα #1 «Ανηφορικά».
 
-- **Ομαδοποίηση ανά περιοχή → χωριό** (ποτέ ανά τεύχος). Το `region` υπάρχει ήδη στο schema· τίποτα δεν επινοήθηκε. Όταν έρθει 3η περιοχή, το `showRegionHeadings` ενεργοποιείται μόνο του.
-- **Contents block στην κορυφή, μη-sticky.** «Ορεινή Αρκαδία → Βυτίνα 12 · Δημητσάνα 9» με `#anchor` links. Μέρος της σελίδας, όχι μπάρα.
-- **Selector «Συνέχεια» στο τέλος κάθε χωριού** (owner ζήτησε 2026-12-13): τα αδέρφια χωριά της ίδιας περιοχής ως inline links με το μέτρημά τους — ώστε στα 7 χωριά να μη χρειάζεται κύλιση 40 γραμμές πίσω για το επόμενο. Fallback: αν η περιοχή έχει ένα μόνο χωριό, δείχνει όλα τα χωριά.
-- **«Πάνω ↑»** στο τέλος κάθε χωριού.
-- **Growth rule γραμμένος στο ADR-005**: ≤4 χωριά σε ≤2 περιοχές = μία διαδρομή· 5+ χωριά ή 3+ περιοχές = `/evretirio/<region>/`. Trigger, όχι ευχή.
-- **Κανένα inventory**: 0 ώρες, 0 €, 0 τηλέφωνα, 0 αστέρια, 0 εικόνες. CTA μόνο λειτουργικό (`Δες περισσότερα` με microsite, `Στον χάρτη` με συντεταγμένες, αλλιώς μόνο ♥).
-- **`saved/` διόρθωση**: το SaveButton δέχεται `url`· τα αποθηκευμένα του δείκτη πάνε `/evretirio/#entry-…`, όχι `/guides/<slug>/` (404).
+- **19 αρχεία** στο `src/content/topics/`, ένα ανά θέμα. `issue` + `order` υποχρεωτικά (Τεύχος 02 έτοιμο).
+- **6 ενότητες κλειδωμένο enum**: Άνοιγμα · Τόποι · Άνθρωποι · Μύθος και γεύση · **Spots** · Κλείσιμο. Το «Spots» μπήκε από τώρα ως θέση, χωρίς θέματα — δεν εμφανίζεται αν άδειο.
+- **17 τύποι κλειδωμένο enum** (`Editor’s Note`, `Field Notes`, `At Work With`, `Object Matters`…). Ο 18ος του πίνακα ήταν διπλότυπη «Σημείωση».
+- **#6 είναι κόμβος**, όχι διπλή λίστα: δείχνει τα δημοσιευμένα κεφάλαια (Βυτίνα 01, Δημητσάνα 02) μέσα στο board.
+- **#5 οριστικοποιήθηκε ως «Κορυφές: Οι όψεις του Μαινάλου»** — μόνο Μαίναλο, τρεις όψεις (αλπική / δασική / δύση vs ανατολή). Ο Πάρνωνας βγήκε.
+- **Ο χάρτης (#4) δημοσιεύεται ως πίνακας δεδομένων από τώρα**: 16 χωριά + 4 κορυφές κατά υψόμετρο, νερά, και πού ανήκει κάθε θέμα. Είναι το text equivalent του SVG· όταν έρθει το QGIS master, μπαίνει δίπλα, δεν αντικαθιστά.
+- **Υψόμετρα: η τιμή του συντάκτη είναι αυθεντία**, το `eleOsm` κρατείται ως έλεγχος. **4 πραγματικές διαφωνίες ≥50μ δημοσιεύονται με αστερίσκο** (Μαγούλιανα, Αλωνίσταινα, Στεμνίτσα, Καρύταινα) — δεν επιλύθηκαν σιωπηλά.
+- **4 σημεία χωρίς στίγμα** δηλώνονται ρητά («χωρίς στίγμα»): Ζυγοβίστι, Σφεντάμι, Αϊντίνης, Πλειοβούνι.
 
-**Τα χωριά είναι folds, όχι τοίχος (2026-12-13, owner directive).** Η Βυτίνα ανοιχτή, η Δημητσάνα κλειστή — ανοίγει με κλικ. Native `<details>`, μηδέν framework JS. Ο reader βλέπει το σχήμα της σελίδας πριν του ζητηθεί χειρονομία· στα 6 χωριά το `/evretirio/` ανοίγει σε μία οθόνη.
-- **`+` / `−`** δίπλα στο όνομα, `content: "+" / ""` (decorative, κρυφό από screen readers), `prefers-reduced-motion` σεβαστό.
-- **Anchor links ανοίγουν κλειστό fold** (~10 γραμμές): contents block και «Συνέχεια» δείχνουν σε `#village-<slug>`· χωρίς αυτό ο reader προσγειωνόταν σε κλειστό summary και νόμιζε ότι έσπασε η σελίδα.
-- **Το «Διάβασε το Κεφάλαιο» βγήκε από το summary** — αλλιώς το κλικ θα έκανε toggle αντί να πλοηγήσει.
-
-Gates: build 9 σελίδες · `audit-evretirio` **15/15** (νέο **G10**: 2 folds, 1 open on load) · **production `1c31da67`** HTTP 200 · 21 rows · 2 folds · 2 «Συνέχεια» · 2 «Πάνω» · μηδέν απαγορευμένα πεδία · fold CSS επιβεβαιωμένο στο production bundle.
-Δύο λάθη σε αυτόν τον κύκλο: το G10 μέτρησε 4 folds αντί 2 (`class="village-fold` ταίριαζε και το `__summary`), και το πρώτο deploy απέτυχε επειδή το `CLOUDFLARE_API_TOKEN` δεν ήταν στο env — το token είναι στο `/a0/usr/plugin_data/cloudflare/api_token.txt`.
-
-**Σειρά με σημασιολογικό νόημα (2026-12-13, owner directive — 3η αναθεώρηση του P4).** Ο κανόνας «category → walking order» ήταν λάθος: έθαβε το Υπαίθριο Μουσείο Υδροκίνησης στην 7η θέση. Αλλά και το σκέτο array order ήταν λάθος: η σειρά εξαρτιόταν από το ποιος έγραψε πρώτος ποια γραμμή. Η σειρά τώρα είναι **tier → `order` → array**: πρώτα οι **Τόποι** (Αξιοθέατο, Κληρονομιά, Ιστορία, Διαδρομή, Μοναστήρι, Φύση), μετά τα **Μαγαζιά** (Φαγητό, Καφές, Ποτό, Κρασί, Αγορά, Δραστηριότητα, Διαμονή). Ο αναγνώστης πάει στο χωριό **για να το δει** και τρώει εκεί — αυτό δεν είναι γούστο, είναι ο λόγος του ταξιδιού. Ο χάρτης ζει σε **ένα** αρχείο, `src/lib/index-order.mjs`, που το importάρουν **και** η σελίδα **και** το audit· μία κατηγορία χωρίς tier **πετάει σφάλμα**, δεν πέφτει σιωπηλά στο 99. Νέο gate **G9**: το rendered row order πρέπει να ισούται με `sortEntries(villages/<slug>.entries)`.
-
-Αποτέλεσμα στο render — Βυτίνα: Άγιος Τρύφωνας → Λαογραφικό → Δρόμος της Αγάπης → (μετά) Φούρνος, Παντελής, Παλιά Βυτίνα, Κληματαριά, Ναϊάδες, Menalon, Ιππασία, Μέλι, Ξυλογλυπτική. Δημητσάνα: Μουσείο Υδροκίνησης → Βιβλιοθήκη → Μονή Προδρόμου → (μετά) 4 Εποχές, Δρυμώνας, Κάτω Πάνω, Αντίκα, Καπηλειό, Ξενώνας.
-
-**Δύο λάθη μου στη διαδρομή, διορθωμένα:** το πρώτο G9 έβγαλε ψευδές FAIL γιατί το `indexOf('id="village-')` έβρισκε το `-heading` του **ίδιου** χωριού· και το `exit=$?` μέτραρε το `tail` αντί για το `node`. Και τα δύο διορθώθηκαν και το gate περνά αληθινά.
-
-**ADR-005 ενημερώθηκε στο ίδιο έγγραφο** (196 → 210 γραμμές): growth rule, region grouping, contents block. Καμία νέα ADR — το `Proposed` σημαίνει ευέλικτο, όχι παγωμένο.
-
-**Previous — Hero issue number is `Τεύχος #01`, centred above the cover card on mobile (2026-12-11, owner directive).**
-
-The home hero carried the issue number at the **bottom** of the left column, sharing a row with «Άνοιξε το τεύχος →». Because the cover card is `order-first` on mobile, that put the number *last* — after the photo, after the contents list. It now rises above the headline, and the hash returns where it belongs: the **issue** is the object, so `#` names it (it was removed from the chapter rail earlier for exactly that reason).
-
-- **Mobile:** a centred `Τεύχος #01` sits above the cover card, outside the grid. The masthead's own `Τεύχος 01` is `md:`-only, so the card never shows two.
-- **Desktop:** `Τεύχος #01` sits above the `<h1>`, left-aligned with the type column; the masthead keeps its label.
-- **«Άνοιξε το τεύχος →» does not move** (owner choice A): it stays at the bottom, now `justify-end` alone, and remains the reading gate.
-
-Measured: mobile 390 — label centred (7.5px), `labelAboveCard: true`, masthead hidden, one visible «Τεύχος», zero horizontal overflow. Desktop 1440 — label 253px, h1 310px, `labelAboveH1: true`, masthead visible, link right-aligned.
-
-**Previous — Guides open in type, photos move inside; rail numbers are chapter-only (2026-12-11, owner directive).**
-
-Owner decisions this session, all implemented and live-verified on a Cloudflare preview:
-
-1. **Guide pages open with prose, not a photograph** (same principle as the issue note). The full-bleed hero is gone; `<h1>` + dek + the first paragraph come first, then the cover photo as a centred `380px` inset with its natural aspect ratio (Vytina 3:4, Dimitsana 4:3), then the body. This removes the 16:9 frame's permanent **53–58% portrait crop** outright. The photo is a plain `<figure class="guide-inset">` that follows the opening paragraph in DOM order at every width — no reordering, so the reading sequence is identical on phone and desktop. Both published guides change together — never one guide type-first and another photo-first.
-2. **Road-trip pills and the Vibe check move to the end of the article** (owner choice: «στο τέλος»), after the body and Πηγές, before the Στάσεις section. Sticky side column was rejected.
-3. **Guide titles follow one `<Place>: <Phrase>` schema.** Δημητσάνα is now «Δημητσάνα: Το Νερό Που Έφτιαχνε Μπαρούτι», matching «Βυτίνα: Πέτρα, Δάσος και Κρύος Αέρας».
-4. **The rail belongs to the issue, so its numbers are chapter-only:** `00.` `01.` `02.` — no issue prefix, no parentheses, no dash, no `#`. The section heading «Μέσα στο Τεύχος 01» already names the issue.
-5. **Never `split(':')` a title for display.** Both the rail and the hero contents list truncated at the colon, which silently ate «Δημητσάνα:» once the new title schema landed. Both now render the full title.
-6. **Hero metadata row dissolved:** «Τεύχος 01» sits left and «Άνοιξε το τεύχος →» right on one baseline; «Δεκ 2026» is gone.
-
-Gate: build 8 pages · `audit:guides` 3 pass / 0 fail · live HTTP 200 on `/`, `/issues/01/`, `/guides/03-vytina/`, `/guides/02-dimitsana/` · zero `(01-XX)` and zero `01.NN` left anywhere in `dist/`.
-
-**Previous — ADR-004 shipped — home hero is now a magazine cover (2026-12-10).**
-
-The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **Implemented (owner GO, same day):** `src/pages/index.astro` now renders a split `7fr 5fr` grid — left column carries the issue in type (eyebrow row, `Πού πάμε;` as the single `<h1>`, region, leadHook, published-guide list with real titles, reading-gate CTA), right column carries a portrait `3:4` cover card (`max-width:440px`, CSS spine via `::before`, cast shadow) with HTML cover typography (`nastaz` masthead, `Τεύχος 01`, region, `poeticDistance`) over two contrast scrims. Only `--issue-accent` varies per issue (`#3B4D3B` for 01, measured 8.34:1 on cream = AAA). The old full-bleed hero (16/10, `sepia`, `object-bottom`) is gone. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
-
-**Mobile stacking fix (2026-12-10, owner annotation):** the cover card now carries `order-first md:order-none`, so on a phone the printed object comes **first** and the issue text follows beneath it; at `md` and up both children return to `order: 0` (source order) and the desktop split `7fr 5fr` is untouched. DOM order is unchanged, so the `<h1>` still reads first for assistive tech.
-
-**Assets for the cover (2026-12-10):** `src/assets/mainalo_winter_window.jpg` (864×1152, exactly 3:4, JPEG q92 4:4:4, 201 KB) is the build input the eager `cover.ts` glob can see; the lossless PNG master stays in `src/assets/media/` **outside** the glob. The Astro build emits the only `.webp` (440w = 33 KB, 864w = 103 KB). Render verification: face ratio 0.7500 at both breakpoints, zero horizontal overflow (1440 and 390), one `<h1>`, Literata cream 80px/40px. Gates: build 8 pages · `audit:guides` 3 pass/0 fail · `a11y` 0 violations across 5 pages.
-
-**Previous — Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
-
-Every page now emits absolute `og:*` + `twitter:*` tags and a `rel="canonical"` link from `BaseLayout`. Guides, issue page and home pass a real 1200×630 WebP share card generated at build time via `getImage()`; print sheets stay `noindex`. Each guide ends with a prev/next pair derived from the same `publish.order` sequence the issue contents page uses, so the issue reads as a linear route.
-
-**Previous — Phase 4 — ADR-003 Brand Outlook live (Literata 400/500 only, no faux bold, `brand-ink` replaces the `terracotta` alias).**
-
-Canonical visual brand: `site-pipeline/ADR-003-brand-outlook.md`. Home, issue, guide and print pages all render Literata at 400/500 and the ADR-003 palette. Remaining ADR-003 items: K5 (producer Q&A), K6 (rail «Αξίζει να ξαναδιαβάσεις», needs Issue 02), microsite sync (phase 2, in `site-pipeline`).
-
-**Previous — Phase 3 — Content Model A: editorial JSON v3.9 is the source of truth (Neon pen restored).**
-
-The harness JSON (`src/content/guides-json/03-vytina.json`) is the single source
-for the published Βυτίνα guide; markdown guides remain only for drafts. Deployed
-to Cloudflare Workers and verified live.
-
-**v3.9 (session 2026-12-07):** the Βυτίνα guide now carries the **Neon pen** restored from the v3.7 draft (‘Το ξύλινο κούφωμα στον Φούρνο Λιαρόπουλου…’). The rooster recipe is now a traditional Arcadian recipe published by us — the restaurant name was removed from `recipe.id`/`recipe.fact_ids`/intro. Ταβέρνα Κληματαριά was added as a 6th Στάση card (label ‘Παρ–Κυρ’, honest weekend-only window). Harness schema relaxed to v3.9: `venue_refs[].time` accepts HH:MM **or** a short service-window label. Promise kept: prose rewritten by the LLM only (editorial-writer SKILL.md §7.2), never by string-replacement.
-
-The editorial structure is locked (Issue > Guide > Spot → microsite). The schema
-is locked (see `src/content/config.ts`). Βυτίνα is rewritten in the
-Andro.gr + Kinfolk voice with all new schema fields. The PDF trip-sheet pipeline
-is live (manual, Playwright global). GitHub repo renamed to
-`nastaz-guide-magazine`.
-
-What is **not yet done** before the pilot is publicly shippable:
-
-1. Real commissioned photography (currently Wikimedia Commons, CC-BY-SA).
-2. EN coverage and the 5 draft guides.
+Gates: build **11 σελίδες** · board **19 θέματα / 5 ενότητες με περιεχόμενο** · **2 δημοσιευμένα** θέματα · #4 πίνακας **20 γραμμές**, 2 captions, 8 storyPins · `audit:guides` **3 pass / 0 fail**.
 
 ## Session A decisions (locked, durable)
 
@@ -146,12 +75,15 @@ What is **not yet done** before the pilot is publicly shippable:
 | 6 | **Rail coordinates are chapter-only** — `00.` `01.` `02.` — because the rail already sits under «Μέσα στο Τεύχος NN». Removed the issue prefix from the single generator in `index.astro`. Also removed `split(':')[0]` from the rail **and** the hero contents list, which had been truncating titles. | this commit |
 
 | 6 | **Home hero issue number → `Τεύχος #01` above the headline.** Mobile: centred above the cover card (masthead label `md:`-only, so never doubled). Desktop: above the `<h1>`, left-aligned; masthead keeps its own. The bottom `Τεύχος 01` span is gone and the «Άνοιξε το τεύχος →» link stays bottom-right alone (owner choice A). Verified 390 + 1440: label centred/above card, no overflow, one visible issue number on mobile. | this commit |
+| 6 | Issue board: 19 topics / 6 sections, map data (#4), editor's note → #1 | _this commit_ |
 
 ## Next (in order)
 
-1. **Real photography** — replace Wikimedia with commissioned or licensed images.
-2. **EN coverage** — translate the Βυτίνα guide (bilingual content collection).
-3. **Next 5 guides** — fill the 5 drafts when their editorial is ready.
+1. **QGIS master SVG** for #4 — όταν υπάρξει, μπαίνει δίπλα στον πίνακα (ποτέ αντί). Συντεταγμένες θα ταυτιστούν 100% τότε.
+2. **Τα 18 θέματα σε σώμα** — ένα-ένα, με το brief του καθενός. Καμία μαζική παραγωγή.
+3. **Οι 3 κορυφές + Ζυγοβίστι** — συντεταγμένες από επιτόπιο/GPS, όχι εκτίμηση.
+4. **Οι 4 διαφωνίες υψομέτρων** — απόφαση συντάκτη ανά χωριό.
+5. **ADR-002 προσθήκη** — μία παράγραφος ότι ISSUE = board θεμάτων, μετά την υλοποίηση (όχι νέο ADR).
 
 ## Open questions
 

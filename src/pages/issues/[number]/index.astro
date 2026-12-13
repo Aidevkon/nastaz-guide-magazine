@@ -1,0 +1,175 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { resolveCover } from '../../../lib/cover';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const issues = await getCollection('issues');
+  return issues.map((i) => ({
+    params: { number: String(i.data.number).padStart(2, '0') },
+    props: { issue: i },
+  }));
+}
+
+const { issue } = Astro.props;
+const issueNumber = String(issue.data.number).padStart(2, '0');
+
+const topics = (
+  await getCollection(
+    'topics',
+    (t) => t.data.issue === issue.slug || t.data.issue === issueNumber,
+  )
+).sort((a, b) => a.data.order - b.data.order);
+
+/** Section order is the locked enum order (ADR: topics schema). */
+const SECTION_ORDER = ['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Spots', 'Κλείσιμο'];
+const sections = SECTION_ORDER.map((name) => ({
+  name,
+  topics: topics.filter((t) => t.data.section === name),
+})).filter((s) => s.topics.length > 0);
+
+/** #6 is the chapter hub: the published chapters of this issue, in order. */
+const jsonChapters = await getCollection(
+  'guidesJson',
+  (e) => !e.data.publish.draft && (e.data.issue === issue.slug || e.data.issue === issueNumber),
+);
+const chapters = jsonChapters
+  .sort((a, b) => a.data.publish.order - b.data.publish.order)
+  .map((e) => ({ slug: e.id, order: e.data.publish.order, title: e.data.meta.title, subtitle: e.data.meta.subtitle }));
+
+const published = topics.filter((t) => t.data.status === 'published').length;
+const planned = topics.filter((t) => t.data.status === 'planned').length;
+
+const cover = resolveCover(issue.data.coverImage);
+const ogImage = cover
+  ? (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'webp', quality: 80 })).src
+  : undefined;
+
+const siteBase = Astro.site ?? new URL('https://nastaz-guide-magazine.akntinidis.workers.dev');
+const issueUrl = new URL(Astro.url.pathname, siteBase).href;
+const issueLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'PublicationIssue',
+  issueNumber: issue.data.number,
+  name: `Τεύχος ${issueNumber}: ${issue.data.region}`,
+  description: issue.data.summary,
+  inLanguage: 'el',
+  url: issueUrl,
+  ...(ogImage ? { image: new URL(ogImage, siteBase).href } : {}),
+  ...(topics.length
+    ? {
+        hasPart: topics.map((t) => ({
+          '@type': 'Article',
+          name: t.data.title,
+          position: t.data.order,
+          articleSection: t.data.section,
+        })),
+      }
+    : {}),
+};
+---
+
+<BaseLayout
+  title={`Τεύχος ${issueNumber}: ${issue.data.region} — Nastaz Guide`}
+  description={issue.data.summary}
+  image={ogImage}
+  jsonLd={issueLd}
+  footerSpacing="mt-0"
+>
+  <section class="relative" data-issue={issueNumber}>
+    <h1 class="sr-only">Τεύχος {issueNumber}: {issue.data.region}</h1>
+  </section>
+
+  <article class="container-editorial pt-6 pb-6 md:pt-10 md:pb-8">
+    <div class="max-w-[62ch] mx-auto">
+
+      <div class="eyebrow text-earth mb-4">Τεύχος {issueNumber}</div>
+      <h2 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">
+        {issue.data.region}
+      </h2>
+      <p class="text-lead text-brand-ink leading-relaxed mb-4">
+        {issue.data.poeticDistance}
+      </p>
+      <p class="text-sm text-earth/70 leading-relaxed mb-12">
+        Δεκαεννέα θέματα σε έξι ενότητες. {published} δημοσιευμένα, {planned} στο πρόγραμμα.
+      </p>
+
+      {sections.map((section) => (
+        <section class="mb-12 md:mb-16">
+          <h2 class="eyebrow text-earth mb-6 pb-2 border-b border-earth/20">{section.name}</h2>
+          <ol class="space-y-5 md:space-y-6">
+            {section.topics.map((t) => {
+              const isPub = t.data.status === 'published';
+              const num = String(t.data.order).padStart(2, '0');
+              return (
+                <li id={`topic-${num}`} class="group">
+                  {isPub ? (
+                    <a href={`/issues/${issueNumber}/${t.slug}/`} class="block">
+                      <div class="flex items-baseline gap-4">
+                        <span class="eyebrow text-earth/50 tabular-nums shrink-0 w-7">{num}</span>
+                        <div class="min-w-0">
+                          <div class="eyebrow text-earth/60 mb-1">{t.data.kind}</div>
+                          <h3 class="font-serif text-xl md:text-2xl font-medium text-ink leading-tight group-hover:text-brand-ink transition-colors">
+                            {t.data.title}
+                          </h3>
+                          {t.data.standfirst && (
+                            <p class="mt-2 text-sm text-earth leading-relaxed">{t.data.standfirst}</p>
+                          )}
+                        </div>
+                        <span class="ml-auto text-earth/40 group-hover:text-brand-ink transition-colors shrink-0" aria-hidden="true">→</span>
+                      </div>
+                    </a>
+                  ) : (
+                    <div class="flex items-baseline gap-4">
+                      <span class="eyebrow text-earth/30 tabular-nums shrink-0 w-7">{num}</span>
+                      <div class="min-w-0">
+                        <div class="eyebrow text-earth/40 mb-1">{t.data.kind}</div>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-earth/55 leading-tight">
+                          {t.data.title}
+                        </h3>
+                        {t.data.standfirst && (
+                          <p class="mt-2 text-sm text-earth/55 leading-relaxed">{t.data.standfirst}</p>
+                        )}
+                      </div>
+                      <span class="ml-auto eyebrow text-earth/30 shrink-0">
+                        {t.data.status === 'draft' ? 'πρόχειρο' : 'στο πρόγραμμα'}
+                      </span>
+                    </div>
+                  )}
+
+                  {t.data.chapterHub && chapters.length > 0 && (
+                    <ul class="mt-4 ml-11 space-y-2 border-l border-earth/20 pl-4">
+                      {chapters.map((c) => (
+                        <li>
+                          <a href={`/guides/${c.slug}/`} class="group/ch block">
+                            <span class="eyebrow text-earth/50 tabular-nums">
+                              {String(c.order).padStart(2, '0')}
+                            </span>{' '}
+                            <span class="font-serif text-lg text-ink group-hover/ch:text-brand-ink transition-colors">
+                              {c.title}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+
+    </div>
+  </article>
+
+  <div class="container-editorial">
+    <div class="max-w-[62ch] mx-auto pt-8 pb-4 md:pb-6 flex items-center justify-between gap-4">
+      <a href="/" class="eyebrow text-earth hover:text-brand-ink transition-colors inline-flex min-h-[44px] items-center gap-2">
+        <span aria-hidden="true">←</span>
+        <span>Πίσω στο τεύχος</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

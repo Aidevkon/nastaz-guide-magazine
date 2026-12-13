@@ -281,10 +281,82 @@ const villagesCollection = defineCollection({
   }),
 });
 
+/**
+ * Topics — the issue is a THEMATIC BOARD, not a region + villages.
+ * One file per topic in `src/content/topics/NN-slug.md`, 19 topics in 6 sections.
+ * `issue` + `order` are required so Τεύχος 02 can live beside Τεύχος 01.
+ */
+const topicsCollection = defineCollection({
+  type: 'content',
+  schema: z.object({
+    issue: z.string(),
+    /** Position on the issue board, 1..n. Editor-controlled, never sorted by kind. */
+    order: z.number().int().positive(),
+    section: z.enum(['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Spots', 'Κλείσιμο']),
+    /** Locked enum: add a line only when a real issue needs a new format. */
+    kind: z.enum([
+      'Editor’s Note', 'Word', 'Field Notes', 'Χάρτης', 'Περιγραφικό', 'Ρεπορτάζ',
+      'Σημείωση', 'Προφίλ', 'At Work With', 'Odd Jobs', 'Cult Rooms', 'Δοκίμιο',
+      'Object Matters', 'Seasonal Produce', 'How to', 'Top Tip', 'Point of View',
+    ]),
+    title: z.string(),
+    standfirst: z.string().optional(),
+    status: z.enum(['planned', 'draft', 'published']).default('planned'),
+    /** #6 is the hub that links to the published chapters (ADR-002 guides). */
+    chapterHub: z.boolean().default(false),
+    /** #4 points at a maps/*.json record. */
+    mapRef: z.string().optional(),
+    media: z.object({
+      asset: z.string(),
+      alt: z.string(),
+      caption: z.string().optional(),
+      credit: z.string().optional(),
+    }).optional(),
+  }),
+});
+
+/**
+ * Maps — the data behind the drawn map (#4). The SVG is the picture; this is
+ * the text equivalent for screen readers and print, and the source for QGIS.
+ * `ele` is the editor's authority; `eleOsm` keeps the OSM tag as cross-check.
+ */
+const mapsCollection = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/maps' }),
+  schema: z.object({
+    issue: z.string(),
+    title: z.string(),
+    villages: z.array(z.object({
+      name: z.string(),
+      ele: z.number().int(),
+      eleOsm: z.number().int().nullable().default(null),
+      lat: z.number().nullable().default(null),
+      lng: z.number().nullable().default(null),
+      primary: z.boolean().default(false),
+    })).default([]),
+    peaks: z.array(z.object({
+      name: z.string(),
+      ele: z.number().int(),
+      lat: z.number().nullable().default(null),
+      lng: z.number().nullable().default(null),
+    })).default([]),
+    rivers: z.array(z.string()).default([]),
+    storyPins: z.array(z.object({
+      topicOrder: z.number().int().positive(),
+      placeName: z.string(),
+      note: z.string(),
+    })).default([]),
+    source: z.string(),
+    elevationChecked: z.string(),
+    note: z.string().optional(),
+  }),
+});
+
 export const collections = {
   issues: issuesCollection,
   guides: guidesCollection,
   guidesJson: guidesJsonCollection,
   venues: venuesCollection,
   villages: villagesCollection,
+  topics: topicsCollection,
+  maps: mapsCollection,
 };
