@@ -455,3 +455,26 @@
 ::view-transition-new(root) {
   animation-duration: 250ms;
 }
+
+/* ─── Ευρετήριο folds (ADR-005) ──────────────────────────────────────────────
+   A village is a fold, not a section. The summary is the village's face —
+   name, issue, count — and the +/- is decorative, hidden from assistive tech
+   through the empty alt-text form of `content`. No framework JS: <details>
+   is the disclosure, and the page still works with scripts off. */
+.village-fold__summary { list-style: none; }
+.village-fold__summary::-webkit-details-marker { display: none; }
+.village-fold__summary::after {
+  content: "+" / "";
+  padding-left: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: currentColor;
+  opacity: 0.45;
+  transition: opacity 150ms ease;
+}
+.village-fold[open] > .village-fold__summary::after { content: "−" / ""; }
+.village-fold__summary:hover::after { opacity: 0.85; }
+.village-fold > .index-list { margin-top: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .village-fold__summary::after { transition: none; }
+}

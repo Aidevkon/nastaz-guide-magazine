@@ -148,6 +148,20 @@ if (existsSync(distPath)) {
     orderDetail.join(' · ') || 'no villages',
   );
 
+  // ─── G10: the index is a set of folds, not a wall (ADR-005) ───
+  // Exactly one village ships unfolded, so /evretirio/ opens as a contents
+  // page. If every village renders open, the page is a wall again.
+  // Match the fold's own class only. `class="village-fold` alone also matches
+  // `village-fold__summary`, which would double-count every fold.
+  const folds = (html.match(/class="village-fold[ "]/g) ?? []).length;
+  const openFolds = (html.match(/<details[^>]*\sopen(\s|>)/g) ?? []).length;
+  check(
+    'G10',
+    'One village is unfolded on load; the rest open on click',
+    folds === villageFiles.length && openFolds === 1,
+    `${folds} folds · ${openFolds} open on load`,
+  );
+
   // ─── Issue page must carry no index ───
   const issuePath = join(root, 'dist/issues/01/index.html');
   if (existsSync(issuePath)) {

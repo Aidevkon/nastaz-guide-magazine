@@ -68,6 +68,12 @@ for (const g of groups) {
   }
 }
 
+// ADR-005 revision: /evretirio/ is a contents page, not a wall. Only the first
+// village of the first region ships unfolded; every other village is a closed
+// fold that opens on click. The reader sees the shape of the page before being
+// asked for a gesture, and a six-village index still opens on one screen.
+const openVillageSlug = regions[0]?.villages[0]?.slug ?? null;
+
 const totalEntries = groups.reduce((n, g) => n + g.entries.length, 0);
 const showRegionHeadings = regions.length > 1;
 
@@ -142,27 +148,29 @@ const listLd = {
 
         {r.villages.map((g) => {
           const VillageHeading = showRegionHeadings ? 'h3' : 'h2';
+          const isOpen = g.slug === openVillageSlug;
           return (
-            <section
+            <details
               id={`village-${g.slug}`}
-              class="max-w-[62ch] mx-auto mb-16 last:mb-0 scroll-mt-6"
-              aria-labelledby={`village-${g.slug}-heading`}
+              class="village-fold max-w-[62ch] mx-auto mb-2 last:mb-0 scroll-mt-6"
+              open={isOpen}
             >
-              <div class="border-t border-earth/20 pt-8 mb-6">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <VillageHeading
-                    id={`village-${g.slug}-heading`}
-                    class="font-serif text-2xl md:text-3xl font-medium text-ink"
-                  >
-                    {g.name}
-                  </VillageHeading>
-                  <span class="eyebrow text-earth">
-                    {g.issue ? `Τεύχος ${g.issue} · ` : ''}{g.entries.length} στάσεις
-                  </span>
-                </div>
+              <summary class="village-fold__summary flex items-baseline gap-x-3 cursor-pointer border-t border-earth/20 pt-6">
+                <VillageHeading
+                  id={`village-${g.slug}-heading`}
+                  class="font-serif text-2xl md:text-3xl font-medium text-ink"
+                >
+                  {g.name}
+                </VillageHeading>
+                <span class="eyebrow text-earth ml-auto whitespace-nowrap">
+                  {g.issue ? `Τεύχος ${g.issue} · ` : ''}{g.entries.length} στάσεις
+                </span>
+              </summary>
+
+              <div class="pt-5 pb-10">
                 <a
                   href={`/guides/${g.chapterSlug}/`}
-                  class="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm text-earth hover:text-brand-ink transition-colors"
+                  class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-earth hover:text-brand-ink transition-colors"
                 >
                   <span>Διάβασε το {g.chapterLabel}</span>
                   <span aria-hidden="true">→</span>
@@ -255,10 +263,31 @@ const listLd = {
                   </a>
                 </div>
               </nav>
-            </section>
+            </details>
           );
         })}
       </div>
     ))}
   </article>
+
+  {/* A closed fold must still open when a link points INTO it — the contents
+      block and every «Συνέχεια» nav target `#village-<slug>`. Without this, a
+      reader would land on a collapsed summary and think the page broke.
+      ~10 lines, no framework, and the page works unchanged with scripts off. */}
+  <script>
+    function openTargetFold() {
+      const id = location.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const fold = id.startsWith('entry-')
+        ? target.closest('details.village-fold')
+        : target.matches('details.village-fold')
+          ? target
+          : target.closest('details.village-fold');
+      if (fold && !fold.open) fold.open = true;
+    }
+    openTargetFold();
+    addEventListener('hashchange', openTargetFold);
+  </script>
 </BaseLayout>
