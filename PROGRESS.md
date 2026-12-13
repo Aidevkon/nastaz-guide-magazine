@@ -5,7 +5,23 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Hero issue number is `Τεύχος #01`, centred above the cover card on mobile (2026-12-11, owner directive).**
+**Ο Δείκτης (ADR-005) ζει: `/evretirio/` ανά περιοχή → χωριό, με contents block και selector «Συνέχεια» στο τέλος κάθε χωριού (2026-12-13, owner directive).**
+
+Ο **Δείκτης** είναι η επιμέλεια της περιοχής, το κεφάλαιο είναι η αφήγηση. Η σελίδα χτίζεται **από τα `villages/*.json`, ποτέ από τα guides**. Δύο χωριά, δύο περιοχές φάκελοι, 21 στάσεις.
+
+- **Ομαδοποίηση ανά περιοχή → χωριό** (ποτέ ανά τεύχος). Το `region` υπάρχει ήδη στο schema· τίποτα δεν επινοήθηκε. Όταν έρθει 3η περιοχή, το `showRegionHeadings` ενεργοποιείται μόνο του.
+- **Contents block στην κορυφή, μη-sticky.** «Ορεινή Αρκαδία → Βυτίνα 12 · Δημητσάνα 9» με `#anchor` links. Μέρος της σελίδας, όχι μπάρα.
+- **Selector «Συνέχεια» στο τέλος κάθε χωριού** (owner ζήτησε 2026-12-13): τα αδέρφια χωριά της ίδιας περιοχής ως inline links με το μέτρημά τους — ώστε στα 7 χωριά να μη χρειάζεται κύλιση 40 γραμμές πίσω για το επόμενο. Fallback: αν η περιοχή έχει ένα μόνο χωριό, δείχνει όλα τα χωριά.
+- **«Πάνω ↑»** στο τέλος κάθε χωριού.
+- **Growth rule γραμμένος στο ADR-005**: ≤4 χωριά σε ≤2 περιοχές = μία διαδρομή· 5+ χωριά ή 3+ περιοχές = `/evretirio/<region>/`. Trigger, όχι ευχή.
+- **Κανένα inventory**: 0 ώρες, 0 €, 0 τηλέφωνα, 0 αστέρια, 0 εικόνες. CTA μόνο λειτουργικό (`Δες περισσότερα` με microsite, `Στον χάρτη` με συντεταγμένες, αλλιώς μόνο ♥).
+- **`saved/` διόρθωση**: το SaveButton δέχεται `url`· τα αποθηκευμένα του δείκτη πάνε `/evretirio/#entry-…`, όχι `/guides/<slug>/` (404).
+
+Gates: build 9 σελίδες · `audit-evretirio` **13/13** · preview `9769418e` HTTP 200 · 21 rows · 2 «Συνέχεια» · 2 «Πάνω» · μηδέν απαγορευμένα πεδία. **Production ανέπαφη.**
+
+**ADR-005 ενημερώθηκε στο ίδιο έγγραφο** (196 → 210 γραμμές): growth rule, region grouping, contents block. Καμία νέα ADR — το `Proposed` σημαίνει ευέλικτο, όχι παγωμένο.
+
+**Previous — Hero issue number is `Τεύχος #01`, centred above the cover card on mobile (2026-12-11, owner directive).**
 
 The home hero carried the issue number at the **bottom** of the left column, sharing a row with «Άνοιξε το τεύχος →». Because the cover card is `order-first` on mobile, that put the number *last* — after the photo, after the contents list. It now rises above the headline, and the hash returns where it belongs: the **issue** is the object, so `#` names it (it was removed from the chapter rail earlier for exactly that reason).
 

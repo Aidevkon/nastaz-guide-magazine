@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import { resolveCover } from '../../lib/cover';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
@@ -35,12 +35,30 @@ const cover = resolveCover(issue.data.coverImage);
 const ogImage = cover
   ? (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'webp', quality: 80 })).src
   : undefined;
+
+
+
+const siteBase = Astro.site ?? new URL('https://nastaz-guide-magazine.akntinidis.workers.dev');
+const issueUrl = new URL(Astro.url.pathname, siteBase).href;
+
+const issueLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'PublicationIssue',
+  issueNumber: issue.data.number,
+  name: `Τεύχος ${issueNumber}: ${issue.data.region}`,
+  description: issue.data.summary,
+  inLanguage: 'el',
+  url: issueUrl,
+  ...(ogImage ? { image: new URL(ogImage, siteBase).href } : {}),
+};
+
 ---
 
 <BaseLayout
   title={`Τεύχος ${issueNumber}: ${issue.data.region} — Nastaz Guide`}
   description={issue.data.summary}
   image={ogImage}
+  jsonLd={issueLd}
   footerSpacing="mt-0"
 >
   <!-- ═══ ISSUE HEADER — semantics only (ADR-004 hero removed; link moved to page end) ═══ -->

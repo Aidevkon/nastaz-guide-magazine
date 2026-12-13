@@ -405,6 +405,48 @@
   .prose-editorial .pull-quote { margin: 2rem 0; }
 }
 
+/* ─── Issue index (ADR-005) — type, not cards ─── */
+.index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.index-row {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.75rem 1rem;
+  align-items: baseline;
+  padding: 1.125rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--earth) 18%, transparent);
+}
+.index-row:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--earth) 18%, transparent);
+}
+.index-num {
+  font-family: theme('fontFamily.sans');
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--earth-soft);
+  font-variant-numeric: tabular-nums;
+}
+.index-name {
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid color-mix(in srgb, var(--earth) 35%, transparent);
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.index-name:hover {
+  color: var(--brand-ink);
+  border-bottom-color: var(--brand-ink);
+}
+.index-name:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 3px;
+}
+
 /* ─── View transition (Level 2) — subtle cross-fade ─── */
 @view-transition {
   navigation: auto;

@@ -1,0 +1,100 @@
+{
+  "slug": "dimitsana",
+  "name": "Δημητσάνα",
+  "region": "Ορεινή Αρκαδία",
+  "issue": "01",
+  "chapter_slug": "02-dimitsana",
+  "chapter_label": "Κεφάλαιο 02",
+  "entries": [
+    {
+      "id": "4-epoches",
+      "category": "Καφές",
+      "name": "4 Εποχές",
+      "note": "Πρώτος καφές στην πλατεία με τον ορίζοντα να ανοίγει πάνω από το φαράγγι, πριν κατηφορήσεις προς τα νερά του Λούσιου.",
+      "chapter_ref": "4epoxes-dimitsana",
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "4epoxes-dimitsana"
+    },
+    {
+      "id": "water-museum",
+      "category": "Αξιοθέατο",
+      "name": "Υπαίθριο Μουσείο Υδροκίνησης",
+      "note": "Νεροτριβή, αλευρόμυλος, βυρσοδεψείο και οι μπαρουτόμυλοι που έβγαλαν το μπαρούτι του 21 — όλα να δουλεύουν ακόμα με τη δύναμη του νερού μέσα στα πλατάνια.",
+      "chapter_ref": "act-visit-water-power-museum",
+      "linked_venue_slug": null,
+      "coordinates": { "lat": 37.5867, "lng": 22.0436 },
+      "fact_id": "dimitsana-water-power-museum"
+    },
+    {
+      "id": "drymonas",
+      "category": "Φαγητό",
+      "name": "Ο Δρυμώνας",
+      "note": "Πέτρινη σάλα στην έξοδο προς Στεμνίτσα, με χειροποίητη λαζάνα, ξηρή μυζήθρα και ό,τι βγαίνει από την κατσαρόλα.",
+      "chapter_ref": "taverna-drymonas-dimitsana",
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "taverna-drymonas-dimitsana"
+    },
+    {
+      "id": "ta-kato-pano",
+      "category": "Φαγητό",
+      "name": "Τα Κάτω Πάνω",
+      "note": "Στη Λαμπαρδόπουλου, πίτες της ημέρας, τοπικά τυριά και κρασί γύρω από το μεγάλο ξύλινο τραπέζι.",
+      "chapter_ref": "ta-kato-pano-dimitsana",
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "ta-kato-pano-dimitsana"
+    },
+    {
+      "id": "antika",
+      "category": "Ποτό",
+      "name": "Αντίκα",
+      "note": "Πέτρινο σκηνικό στα σοκάκια, με ελληνικά κρασιά, ζεστά αποστάγματα και χαμηλό φως όταν πέφτει η νύχτα.",
+      "chapter_ref": null,
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "dimitsana-antika-bar"
+    },
+    {
+      "id": "kapileio-athanaton",
+      "category": "Φαγητό",
+      "name": "Το Καπηλειό των Αθανάτων",
+      "note": "Κλασική ταβέρνα πάνω στον κεντρικό δρόμο, με ντόπια κρεατικά στη σχάρα και ανοιχτό ορίζοντα στις πλαγιές της Γορτυνίας.",
+      "chapter_ref": null,
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "dimitsana-kapileio-athanaton"
+    },
+    {
+      "id": "xenonas-kazakou",
+      "category": "Διαμονή",
+      "name": "Ξενώνας Καζάκου",
+      "note": "Πέτρινα δωμάτια, ξύλινα ταβάνια και ησυχία λίγα βήματα από τα καλντερίμια του κεντρικού οικισμού.",
+      "chapter_ref": null,
+      "linked_venue_slug": null,
+      "coordinates": null,
+      "fact_id": "dimitsana-xenonas-kazakou"
+    },
+    {
+      "id": "library-1764",
+      "category": "Κληρονομιά",
+      "name": "Βιβλιοθήκη Δημητσάνας",
+      "note": "Χειρόγραφα, παλαίτυπα και η μνήμη της ιστορικής Σχολής του 1764, φυλαγμένα σε ένα επιβλητικό πέτρινο κτίριο στο κέντρο.",
+      "chapter_ref": null,
+      "linked_venue_slug": null,
+      "coordinates": { "lat": 37.5956, "lng": 22.0411 },
+      "fact_id": "dimitsana-library-1764"
+    },
+    {
+      "id": "moni-prodromou",
+      "category": "Διαδρομή",
+      "name": "Μονή Τιμίου Προδρόμου",
+      "note": "Σφηνωμένη στον κάθετο βράχο πάνω από τον Λούσιο, με το πέτρινο μονοπάτι να κατεβαίνει μέσα στην απόλυτη σιωπή.",
+      "chapter_ref": null,
+      "linked_venue_slug": null,
+      "coordinates": { "lat": 37.5489, "lng": 22.0561 },
+      "fact_id": "moni-prodromou-1167"
+    }
+  ]
+}

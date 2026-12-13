@@ -15,6 +15,13 @@ export interface SavedItem {
   title: string;
   cover: string;
   subtitle: string;
+  /**
+   * Where the saved card points. Guides and village entries do not share a
+   * URL space — a guide is `/guides/<NN-slug>/`, a village entry is
+   * `/evretirio/#entry-<id>` — so the destination is stored with the item
+   * instead of being derived from the slug at render time.
+   */
+  url?: string;
   savedAt: string;
 }
 

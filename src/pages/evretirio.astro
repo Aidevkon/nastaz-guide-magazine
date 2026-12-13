@@ -1,0 +1,274 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SaveButton from '@/components/SaveButton.astro';
+
+/**
+ * Ευρετήριο — the curation layer (ADR-005).
+ *
+ * The article is the narrative; this page is the village. It lists what is
+ * worth a reader's time in a place, whether or not a chapter narrated it.
+ * It is NOT a directory: one human-written line per entry, no ratings, no
+ * hours, no prices, no cards, no grid at the end of chapters.
+ *
+ * ADR-005 revision (2026-12-13): the page is grouped by REGION, and a
+ * non-sticky contents block sits at the top so a reader with six villages
+ * sees the whole shape in one glance without scrolling. When a village
+ * passes the growth threshold, it moves to its own URL — the threshold is
+ * recorded in the ADR, not invented in code.
+ */
+
+const villages = await getCollection('villages');
+
+// Resolve microsite URLs from the venues registry (never from a scrape).
+const venueMap = new Map<string, string>();
+for (const v of await getCollection('venues')) {
+  venueMap.set(v.data.slug, v.data.micrositeUrl);
+}
+
+const CATEGORY_ORDER = [
+  'Φαγητό',
+  'Καφές',
+  'Ποτό',
+  'Αγορά',
+  'Κρασί',
+  'Δραστηριότητα',
+  'Διαδρομή',
+  'Αξιοθέατο',
+  'Κληρονομιά',
+  'Διαμονή',
+];
+
+const groups = villages
+  .map((village) => {
+    const entries = [...village.data.entries].sort((a, b) => {
+      const ca = CATEGORY_ORDER.indexOf(a.category);
+      const cb = CATEGORY_ORDER.indexOf(b.category);
+      if (ca !== cb) return (ca === -1 ? 99 : ca) - (cb === -1 ? 99 : cb);
+      return a.id.localeCompare(b.id);
+    });
+    return {
+      slug: village.id,
+      name: village.data.name,
+      region: village.data.region ?? 'Αλλού',
+      issue: village.data.issue ?? null,
+      chapterSlug: village.data.chapter_slug,
+      chapterLabel: village.data.chapter_label,
+      entries,
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name, 'el'));
+
+// Group by region. The data already carries `region`; nothing is invented here.
+const regions: { name: string; slug: string; villages: typeof groups }[] = [];
+for (const g of groups) {
+  const existing = regions.find((r) => r.name === g.region);
+  if (existing) existing.villages.push(g);
+  else {
+    regions.push({
+      name: g.region,
+      slug: g.region
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, ''),
+      villages: [g],
+    });
+  }
+}
+
+const totalEntries = groups.reduce((n, g) => n + g.entries.length, 0);
+const showRegionHeadings = regions.length > 1;
+
+const siteBase = Astro.site ?? new URL('https://nastaz-guide-magazine.akntinidis.workers.dev');
+const pageUrl = new URL(Astro.url.pathname, siteBase).href;
+
+const listLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Ευρετήριο — Nastaz Guide',
+  description: 'Επιμελημένο ευρετήριο χωριών: ό,τι αξίζει μια στάση, ανά περιοχή.',
+  numberOfItems: totalEntries,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  url: pageUrl,
+  itemListElement: groups.map((g, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: g.name,
+    url: new URL(`/guides/${g.chapterSlug}/`, siteBase).href,
+  })),
+};
+---
+
+<BaseLayout
+  title="Ευρετήριο — Nastaz Guide"
+  description="Επιμελημένο ευρετήριο χωριών: ό,τι αξίζει μια στάση, ανά περιοχή."
+  jsonLd={listLd}
+>
+  <article class="container-editorial pt-6 pb-16 md:pt-10 md:pb-24">
+    <div class="max-w-[62ch] mx-auto">
+      <div class="eyebrow text-brand-ink mb-2">Ευρετήριο</div>
+      <h1 class="font-serif text-3xl md:text-4xl font-medium leading-tight mb-3">
+        Όλα όσα ξεχωρίσαμε
+      </h1>
+      <p class="text-earth leading-relaxed">
+        Το κεφάλαιο είναι η διαδρομή. Εδώ βρίσκεις το ίδιο το χωριό — ό,τι αξίζει μια στάση,
+        ακόμα κι αν έμεινε έξω από την αφήγηση.
+      </p>
+    </div>
+
+    {/* Contents — not a sticky bar. Part of the page, read once, then scroll. */}
+    <nav id="top" aria-label="Περιεχόμενα ευρετηρίου" class="max-w-[62ch] mx-auto my-12 md:my-16">
+      <div class="border-y border-earth/20 py-6 px-0">
+        {regions.map((r) => (
+          <div class="first:mt-0 last:mb-0">
+            <div class="eyebrow text-earth mb-3">{r.name}</div>
+            <ul class="flex flex-wrap items-center gap-x-6">
+              {r.villages.map((g) => (
+                <li>
+                  <a
+                    href={`#village-${g.slug}`}
+                    class="inline-flex min-h-[44px] items-center gap-2 font-serif text-lg text-ink hover:text-brand-ink transition-colors"
+                  >
+                    <span>{g.name}</span>
+                    <span class="text-sm text-earth" aria-hidden="true">{g.entries.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
+
+    {regions.map((r) => (
+      <div>
+        {showRegionHeadings && (
+          <div class="max-w-[62ch] mx-auto mt-16 first:mt-0 mb-2">
+            <h2 id={`region-${r.slug}`} class="eyebrow text-brand-ink">{r.name}</h2>
+          </div>
+        )}
+
+        {r.villages.map((g) => {
+          const VillageHeading = showRegionHeadings ? 'h3' : 'h2';
+          return (
+            <section
+              id={`village-${g.slug}`}
+              class="max-w-[62ch] mx-auto mb-16 last:mb-0 scroll-mt-6"
+              aria-labelledby={`village-${g.slug}-heading`}
+            >
+              <div class="border-t border-earth/20 pt-8 mb-6">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <VillageHeading
+                    id={`village-${g.slug}-heading`}
+                    class="font-serif text-2xl md:text-3xl font-medium text-ink"
+                  >
+                    {g.name}
+                  </VillageHeading>
+                  <span class="eyebrow text-earth">
+                    {g.issue ? `Τεύχος ${g.issue} · ` : ''}{g.entries.length} στάσεις
+                  </span>
+                </div>
+                <a
+                  href={`/guides/${g.chapterSlug}/`}
+                  class="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm text-earth hover:text-brand-ink transition-colors"
+                >
+                  <span>Διάβασε το {g.chapterLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+
+              <ol class="index-list">
+                {g.entries.map((e, i) => {
+                  const microsite = e.linked_venue_slug ? venueMap.get(e.linked_venue_slug) ?? null : null;
+                  return (
+                    <li class="index-row" id={`entry-${e.id}`}>
+                      <span class="index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                      <div>
+                        <div class="eyebrow text-earth mb-1">{e.category}</div>
+                        <div class="font-serif text-lg md:text-xl leading-tight text-ink">
+                          {e.name}
+                        </div>
+                        <p class="mt-1 text-sm text-earth leading-relaxed">{e.note}</p>
+                        <div class="mt-2 flex items-center gap-4">
+                          {microsite ? (
+                            <a
+                              href={microsite}
+                              target="_blank"
+                              rel="noopener"
+                              class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline underline-offset-4 decoration-1"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+                              </svg>
+                              <span>Δες περισσότερα</span>
+                            </a>
+                          ) : e.coordinates ? (
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${e.coordinates.lat},${e.coordinates.lng}`}
+                              target="_blank"
+                              rel="noopener"
+                              class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline underline-offset-4 decoration-1"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+                                <circle cx="12" cy="10" r="2.5" />
+                              </svg>
+                              <span>Στον χάρτη</span>
+                            </a>
+                          ) : (
+                            <span class="min-h-[44px]" aria-hidden="true"></span>
+                          )}
+                          <SaveButton
+                            slug={`${g.slug}-${e.id}`}
+                            title={`${e.name} · ${g.name}`}
+                            subtitle={e.category}
+                            coverImage=""
+                            url={`/evretirio/#entry-${e.id}`}
+                          />
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <nav
+                class="mt-10 border-t border-earth/20 pt-6"
+                aria-label={`Συνέχεια — άλλα χωριά από το ${g.name}`}
+              >
+                <div class="eyebrow text-earth mb-3">Συνέχεια</div>
+                <ul class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                  {(r.villages.length > 1 ? r.villages : groups)
+                    .filter((s) => s.slug !== g.slug)
+                    .map((s) => (
+                      <li>
+                        <a
+                          href={`#village-${s.slug}`}
+                          class="inline-flex min-h-[44px] items-center gap-2 font-serif text-lg text-ink hover:text-brand-ink transition-colors"
+                        >
+                          <span>{s.name}</span>
+                          <span class="text-sm text-earth" aria-hidden="true">{s.entries.length}</span>
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+                <div class="mt-4">
+                  <a
+                    href="#top"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-earth hover:text-brand-ink transition-colors"
+                  >
+                    <span>Πάνω</span>
+                    <span aria-hidden="true">↑</span>
+                  </a>
+                </div>
+              </nav>
+            </section>
+          );
+        })}
+      </div>
+    ))}
+  </article>
+</BaseLayout>

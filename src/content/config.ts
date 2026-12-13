@@ -181,6 +181,10 @@ const guidesJsonCollection = defineCollection({
           type: z.string(),
           name: z.string(),
           note: z.string(),
+          /** Editorial line for the issue index (ADR-005).
+           *  Must NOT carry opening hours, prices or phone numbers — those
+           *  belong to the microsite. Used only by the issue-level index. */
+          index_note: z.string().optional(),
           linked_venue_slug: z.string().nullish(),
         })
       )
@@ -228,9 +232,54 @@ const guidesJsonCollection = defineCollection({
   }),
 });
 
+/**
+ * Villages — the CURATION layer (ADR-005).
+ * A village is a place, not a chapter: it outlives the issue that introduced it.
+ * Entries carry no clock, no hours, no prices — those live in the venue JSON
+ * and render on the microsite. `chapter_ref: null` means "curated, not narrated".
+ */
+const villagesCollection = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/villages' }),
+  schema: z.object({
+    slug: z.string(),
+    name: z.string(),
+    region: z.string(),
+    /** Provenance tag only — the village is not owned by the issue. */
+    issue: z.string().optional(),
+    chapter_slug: z.string(),
+    chapter_label: z.string(),
+    entries: z
+      .array(
+        z.object({
+          id: z.string(),
+          category: z.string(),
+          name: z.string(),
+          /** One human-written line. No hours, prices, phones, ratings. */
+          note: z.string(),
+          /** null = indexed but not narrated in the chapter. */
+          chapter_ref: z.string().nullable().default(null),
+          linked_venue_slug: z.string().nullable().default(null),
+          /**
+           * Optional coordinates for a landmark or a place with no microsite.
+           * When present and there is no linked venue, the row carries a
+           * «Στον χάρτη» link instead — the other half of the locked CTA rule.
+           */
+          coordinates: z
+            .object({ lat: z.number(), lng: z.number() })
+            .nullable()
+            .default(null),
+          /** Provenance tag into arkadia_kb. Never rendered. */
+          fact_id: z.string().nullable().default(null),
+        }),
+      )
+      .default([]),
+  }),
+});
+
 export const collections = {
   issues: issuesCollection,
   guides: guidesCollection,
   guidesJson: guidesJsonCollection,
   venues: venuesCollection,
+  villages: villagesCollection,
 };

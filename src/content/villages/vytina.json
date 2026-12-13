@@ -1,0 +1,106 @@
+{
+  "slug": "vytina",
+  "name": "Βυτίνα",
+  "region": "Ορεινή Αρκαδία",
+  "issue": "01",
+  "chapter_slug": "03-vytina",
+  "chapter_label": "Κεφάλαιο 01",
+  "entries": [
+    {
+      "id": "liaropoulos-bakery",
+      "category": "Φαγητό",
+      "name": "Φούρνος Λιαρόπουλου",
+      "note": "Η τυρόπιτα βγαίνει ζεστή από τον ξυλόφουρνο, η κόρα σπάει καθαρά στα δάχτυλα.",
+      "chapter_ref": "liaropoulos-bakery",
+      "linked_venue_slug": null
+    },
+    {
+      "id": "taverna-pantelis",
+      "category": "Φαγητό",
+      "name": "Τσιπουράδικο του Παντελή",
+      "note": "Κόκορας σε γάστρα και χύμα Μαντινείας Τρούπη, δίπλα στο τζάκι της πλατείας.",
+      "chapter_ref": "taverna-pantelis",
+      "linked_venue_slug": "paradosiaki-taverna-pantelis"
+    },
+    {
+      "id": "palia-vytina",
+      "category": "Φαγητό",
+      "name": "Η Παλιά Βυτίνα",
+      "note": "Ρακόμελο στο ποτήρι του κρασιού και μια λίστα που δεν βιάζεται.",
+      "chapter_ref": "palia-vytina",
+      "linked_venue_slug": "ipaliabytina"
+    },
+    {
+      "id": "klimataria",
+      "category": "Φαγητό",
+      "name": "Ταβέρνα Κληματαριά",
+      "note": "Από το 1931 στην ίδια γωνιά, με το πέτρινο κατώφλι να θυμάται περισσότερα από εμάς.",
+      "chapter_ref": "klimataria",
+      "linked_venue_slug": null
+    },
+    {
+      "id": "naiaides",
+      "category": "Καφές",
+      "name": "Ναϊάδες",
+      "note": "Καφές στην άκρη της πλατείας, με θέα στα πλατάνια και τον χρόνο να κυλά αργά.",
+      "chapter_ref": "naiaides",
+      "linked_venue_slug": null
+    },
+    {
+      "id": "agia-triada-church",
+      "category": "Κληρονομιά",
+      "name": "Άγιος Τρύφωνας",
+      "note": "Χτισμένος το 1846 με μαύρο μάρμαρο της περιοχής, δεσπόζει στην κεντρική πλατεία.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    },
+    {
+      "id": "folklore-museum",
+      "category": "Κληρονομιά",
+      "name": "Λαογραφικό Μουσείο",
+      "note": "Γεωργικά εργαλεία, αργαλειοί και στολές — η ζωή του χωριού σε ένα δωμάτιο.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    },
+    {
+      "id": "love-road",
+      "category": "Αξιοθέατο",
+      "name": "Ο Δρόμος της Αγάπης",
+      "note": "Ξεκινά σχεδόν από την πλατεία και χάνεται κάτω από τα έλατα, προς τον εθνικό δρόμο.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    },
+    {
+      "id": "menalon-trail",
+      "category": "Δραστηριότητα",
+      "name": "Σταθμός Menalon Trail",
+      "note": "Η Βυτίνα είναι ένας από τους εννέα σταθμούς των 75 χιλιομέτρων του Menalon Trail.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    },
+    {
+      "id": "horse-club",
+      "category": "Δραστηριότητα",
+      "name": "Ιππασία στη Βυτίνα",
+      "note": "Βόλτες με άλογο και αμαξάκι στα μονοπάτια γύρω από το χωριό.",
+      "chapter_ref": "horse-club",
+      "linked_venue_slug": null
+    },
+    {
+      "id": "honey-marangos",
+      "category": "Αγορά",
+      "name": "Μέλι Ελάτης Μαινάλου",
+      "note": "ΠΟΠ μέλι ελάτης από την οικογένεια Μαράγκου, στο μαγαζί και στα παντοπωλεία του χωριού.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    },
+    {
+      "id": "woodcarving",
+      "category": "Αγορά",
+      "name": "Εργαστήρια ξυλογλυπτικής",
+      "note": "Έπιπλα, φωτιστικά και σκαλιστά αντικείμενα, σε εργαστήρια που δουλεύουν ακόμα.",
+      "chapter_ref": null,
+      "linked_venue_slug": null
+    }
+  ]
+}

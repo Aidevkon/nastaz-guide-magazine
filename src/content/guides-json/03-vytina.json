@@ -349,7 +349,8 @@
       "note": "Η τυρόπιτα βγαίνει ζεστή από τον ξυλόφουρνο, η κόρα σπάει καθαρά στα δάχτυλα και το αλεύρι μένει στον ξύλινο πάγκο πριν ανοίξει η πλατεία.",
       "fact_id": "vytina-wood-oven-bakery",
       "pop_products": [],
-      "linked_venue_slug": null
+      "linked_venue_slug": null,
+      "index_note": "Η τυρόπιτα βγαίνει ζεστή από τον ξυλόφουρνο, η κόρα σπάει καθαρά στα δάχτυλα."
     },
     {
       "time": "09:00",
@@ -359,7 +360,8 @@
       "note": "Φρέσκα ίχνη από οπλές στο μαλακό χώμα του ξέφωτου, εκεί όπου τα δασικά μονοπάτια του Μαινάλου κρατούν ακόμα τη νυχτερινή υγρασία.",
       "fact_id": "act-horseback-vytina-horse-club",
       "pop_products": [],
-      "linked_venue_slug": null
+      "linked_venue_slug": null,
+      "index_note": "Φρέσκα ίχνη από οπλές στο μαλακό χώμα του ξέφωτου."
     },
     {
       "time": "10:45",
@@ -369,7 +371,8 @@
       "note": "Ελληνικός καφές με πηχτό καϊμάκι στο μαρμάρινο τραπέζι της πλατείας, με το πρωινό φως να κόβει αυστηρά τις σκιές στις πέτρινες προσόψεις.",
       "fact_id": "cafe-naiades-vytina",
       "pop_products": [],
-      "linked_venue_slug": null
+      "linked_venue_slug": null,
+      "index_note": "Ελληνικός καφές με πηχτό καϊμάκι στο μαρμάρινο τραπέζι της πλατείας."
     },
     {
       "time": "13:30",
@@ -381,7 +384,8 @@
       "pop_products": [
         "wine-chyma-troupis-mantineia"
       ],
-      "linked_venue_slug": "paradosiaki-taverna-pantelis"
+      "linked_venue_slug": "paradosiaki-taverna-pantelis",
+      "index_note": "Τηγανητές πατάτες και κόκορας με χυλοπίτες, χύμα Μαντινείας του Τρούπη στο ποτήρι."
     },
     {
       "time": "20:30",
@@ -393,7 +397,8 @@
       "pop_products": [
         "drink-rakomelo-palia-vytina"
       ],
-      "linked_venue_slug": "ipaliabytina"
+      "linked_venue_slug": "ipaliabytina",
+      "index_note": "Η λίστα κρασιών κλείνει με ένα ρακόμελο."
     },
     {
       "type": "heritage",
@@ -402,7 +407,8 @@
       "note": "Στη Βυτίνα από το 1931, η Κληματαριά αντιμετωπίζει την αρκαδική κουζίνα σαν αληθινή χειροτεχνία. Τίποτα δεν βιάζεται πίσω από το πάσο· ο ήχος των σκευών και η ζεστασιά της σάλας κρατούν ζωντανή μια παράδοση που δεν χρειάζεται να φωνάξει για να πείσει.",
       "fact_id": "taverna-klimataria-vytina",
       "pop_products": [],
-      "linked_venue_slug": null
+      "linked_venue_slug": null,
+      "index_note": "Στη Βυτίνα από το 1931, η αρκαδική κουζίνα σαν αληθινή χειροτεχνία."
     }
   ],
   "recipe": {

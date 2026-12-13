@@ -154,9 +154,50 @@ const photoAlt = 'Πετρόκτιστο μαγαζί στη Βυτίνα με �
 const savedCover = cover
   ? (await getImage({ src: cover, width: 600, height: 450, fit: 'cover', format: 'webp', quality: 75 })).src
   : pub.coverImage;
+
+// ─── Structured data: schema.org Article (one per essay) ───
+// datePublished is the parent issue's date: a chapter is published with its
+// issue. Inventing a per-chapter date would be a claim we cannot support.
+const siteBase = Astro.site ?? new URL('https://nastaz-guide-magazine.akntinidis.workers.dev');
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).href;
+const publishedDate = parentIssue?.data.publishDate
+  ? new Date(parentIssue.data.publishDate).toISOString()
+  : undefined;
+const articleLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  inLanguage: 'el',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+  author: { '@type': 'Organization', name: 'Nastaz Guide' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Nastaz Guide',
+    url: siteBase.href,
+  },
+  ...(publishedDate ? { datePublished: publishedDate, dateModified: publishedDate } : {}),
+  ...(ogImage ? { image: new URL(ogImage, siteBase).href } : {}),
+  ...(parentIssue
+    ? {
+        isPartOf: {
+          '@type': 'PublicationIssue',
+          issueNumber: parentIssue.data.number,
+          name: `Τεύχος ${parentIssueNumber}: ${parentIssue.data.region}`,
+        },
+      }
+    : {}),
+  ...(category ? { articleSection: category } : {}),
+};
 ---
 
-<BaseLayout title={`${title} — Nastaz Guide`} description={description} image={ogImage} type="article">
+<BaseLayout
+  title={`${title} — Nastaz Guide`}
+  description={description}
+  image={ogImage}
+  type="article"
+  jsonLd={articleLd}
+>
   <!-- ═══ ADR-004 amendment: guide opens in type, the photo confirms the scene ═══ -->
   <section class="container-editorial pt-10 md:pt-14">
     {parentIssue && parentIssueNumber && (

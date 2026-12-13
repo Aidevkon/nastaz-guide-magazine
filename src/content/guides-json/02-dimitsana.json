@@ -361,7 +361,8 @@
       "fact_id": "4epoxes-dimitsana",
       "pop_products": [],
       "linked_venue_slug": null,
-      "enriched": true
+      "enriched": true,
+      "index_note": "Στην κεντρική πλατεία, για πρωινό καφέ πριν το Μουσείο Υδροκίνησης."
     },
     {
       "time": "09:00",
@@ -372,7 +373,8 @@
       "fact_id": "act-visit-water-power-museum",
       "pop_products": [],
       "linked_venue_slug": null,
-      "enriched": true
+      "enriched": true,
+      "index_note": "Νεροτριβή, νερόμυλος, βυρσοδεψείο και μπαρουτόμυλος, σε λειτουργική αναπαράσταση."
     },
     {
       "time": "13:30",
@@ -383,7 +385,8 @@
       "fact_id": "taverna-drymonas-dimitsana",
       "pop_products": [],
       "linked_venue_slug": null,
-      "enriched": true
+      "enriched": true,
+      "index_note": "Χειροποίητη λαζάνα με ξηρή μυζήθρα, μπούτι χωριάτικου κόκορα."
     },
     {
       "time": "18:30",
@@ -394,7 +397,8 @@
       "fact_id": "ta-kato-pano-dimitsana",
       "pop_products": [],
       "linked_venue_slug": null,
-      "enriched": true
+      "enriched": true,
+      "index_note": "Μπιστρό-κρασοπωλείο, με brunch και χειροποίητα γλυκά."
     }
   ],
   "recipe": {
