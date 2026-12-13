@@ -296,9 +296,9 @@ const topicsCollection = defineCollection({
     /** Locked enum: add a line only when a real issue needs a new format. */
     kind: z.enum([
       'Editor’s Note', 'Word', 'Field Notes', 'map', 'Περιγραφικό', 'Ρεπορτάζ',
-      'Σημείωση', 'Προφίλ', 'At Work With', 'Odd Jobs', 'Cult Rooms', 'Δοκίμιο',
+      'Σημείωση', 'Πορτρέτα', 'Προφίλ', 'At Work With', 'Odd Jobs', 'Cult Rooms', 'Δοκίμιο',
       'Object Matters', 'Seasonal Produce', 'How to', 'Top Tip', 'Point of View',
-    ]),
+    ]).optional(),
     title: z.string(),
     standfirst: z.string().optional(),
     status: z.enum(['open', 'planned', 'draft', 'published']).default('planned'),

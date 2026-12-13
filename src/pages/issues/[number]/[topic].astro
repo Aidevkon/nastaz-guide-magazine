@@ -33,7 +33,7 @@ const wordCount = (topic.body ?? '').trim().split(/\s+/).filter(Boolean).length;
         <span class="eyebrow text-earth/60 tabular-nums">Θέμα {String(topic.data.order).padStart(2, '0')}</span>
       </div>
 
-      <div class="eyebrow text-earth mb-3">{topic.data.kind}</div>
+      <div class="eyebrow text-earth mb-3">{topic.data.kind === 'map' ? 'Χάρτης' : topic.data.kind}</div>
       <h1 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">{topic.data.title}</h1>
       {topic.data.standfirst && <p class="text-lead text-brand-ink leading-relaxed mb-12">{topic.data.standfirst}</p>}
 

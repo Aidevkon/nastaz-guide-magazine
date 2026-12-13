@@ -109,7 +109,9 @@ const issueLd: Record<string, unknown> = {
                       <div class="flex items-baseline gap-4">
                         <span class="eyebrow text-earth/50 tabular-nums shrink-0 w-7">{num}</span>
                         <div class="min-w-0">
-                          <div class="eyebrow text-earth/60 mb-1">{t.data.kind}</div>
+                          {t.data.kind && (
+                        <div class="eyebrow text-earth/60 mb-1">{t.data.kind === 'map' ? 'Χάρτης' : t.data.kind}</div>
+                      )}
                           <h3 class="font-serif text-xl md:text-2xl font-medium text-ink leading-tight group-hover:text-brand-ink transition-colors">
                             {t.data.title}
                           </h3>
@@ -124,7 +126,9 @@ const issueLd: Record<string, unknown> = {
                     <div class="flex items-baseline gap-4">
                       <span class="eyebrow text-earth/30 tabular-nums shrink-0 w-7">{num}</span>
                       <div class="min-w-0">
-                        <div class="eyebrow text-earth/40 mb-1">{t.data.kind}</div>
+                        {t.data.kind && (
+                        <div class="eyebrow text-earth/40 mb-1">{t.data.kind === 'map' ? 'Χάρτης' : t.data.kind}</div>
+                      )}
                         <h3 class="font-serif text-xl md:text-2xl font-medium text-earth/55 leading-tight">
                           {t.data.title}
                         </h3>
