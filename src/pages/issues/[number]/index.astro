@@ -23,7 +23,7 @@ const topics = (
 ).sort((a, b) => a.data.order - b.data.order);
 
 /** Section order is the locked enum order (ADR: topics schema). */
-const SECTION_ORDER = ['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Spots', 'Κλείσιμο'];
+const SECTION_ORDER = ['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Κλείσιμο'];
 const sections = SECTION_ORDER.map((name) => ({
   name,
   topics: topics.filter((t) => t.data.section === name),

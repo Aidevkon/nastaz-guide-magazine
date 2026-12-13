@@ -15,14 +15,6 @@ const issue = await getEntry('issues', topic.data.issue);
 const issueNumber = String(issue?.data.number ?? 1).padStart(2, '0');
 const { Content } = await topic.render();
 
-const map = topic.data.mapRef ? await getEntry('maps', topic.data.mapRef) : undefined;
-const villages = map ? [...map.data.villages].sort((a, b) => b.ele - a.ele) : [];
-const peaks = map ? [...map.data.peaks].sort((a, b) => b.ele - a.ele) : [];
-const disputed = villages.filter((v) => v.eleOsm !== null && Math.abs(v.ele - v.eleOsm) >= 50);
-const noCoords = map
-  ? [...map.data.villages.filter((v) => v.lat === null), ...map.data.peaks.filter((p) => p.lat === null)]
-  : [];
-
 const wordCount = (topic.body ?? '').trim().split(/\s+/).filter(Boolean).length;
 ---
 
@@ -51,98 +43,6 @@ const wordCount = (topic.body ?? '').trim().split(/\s+/).filter(Boolean).length;
         </div>
       )}
 
-      {map && (
-        <section class="mt-12 pt-10 border-t border-earth/20">
-          <div class="eyebrow text-earth mb-1">Υψόμετρα και αποστάσεις</div>
-          <p class="text-sm text-earth/80 mb-8 leading-relaxed">
-            Ο σχεδιασμένος χάρτης θα μπει εδώ. Μέχρι τότε, τα ίδια δεδομένα σε κείμενο —
-            για εκτύπωση και για ανάγνωση από αναγνώστες οθόνης.
-          </p>
-
-          <h2 class="font-serif text-xl md:text-2xl text-ink mb-4">Χωριά</h2>
-          <table class="w-full text-sm mb-10">
-            <caption class="sr-only">Χωριά του Μαινάλου κατά υψόμετρο</caption>
-            <thead>
-              <tr class="border-b border-earth/30 text-left">
-                <th scope="col" class="py-2 pr-2 font-normal eyebrow text-earth">Χωριό</th>
-                <th scope="col" class="py-2 px-2 font-normal eyebrow text-earth text-right">Μέτρα</th>
-                <th scope="col" class="py-2 pl-2 font-normal eyebrow text-earth">Ρόλος</th>
-              </tr>
-            </thead>
-            <tbody>
-              {villages.map((v) => (
-                <tr class="border-b border-earth/10">
-                  <th scope="row" class="py-2 pr-2 font-normal text-ink text-left">
-                    {v.name}{disputed.some((d) => d.name === v.name) && <span aria-label="διαφωνεί με το OpenStreetMap"> *</span>}
-                    {v.lat === null && <span class="text-earth/50"> (χωρίς στίγμα)</span>}
-                    {v.eleNote && <span class="block text-xs font-normal text-earth/60 leading-snug mt-0.5">{v.eleNote}</span>}
-                  </th>
-                  <td class="py-2 px-2 text-right tabular-nums text-earth">{v.ele}</td>
-                  <td class="py-2 pl-2 text-earth/70">{v.primary ? 'Κεφάλαιο' : 'Στάση'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <h2 class="font-serif text-xl md:text-2xl text-ink mb-4">Κορυφές</h2>
-          <table class="w-full text-sm mb-8">
-            <caption class="sr-only">Κορυφές του Μαινάλου κατά υψόμετρο</caption>
-            <thead>
-              <tr class="border-b border-earth/30 text-left">
-                <th scope="col" class="py-2 pr-2 font-normal eyebrow text-earth">Κορυφή</th>
-                <th scope="col" class="py-2 pl-2 font-normal eyebrow text-earth text-right">Μέτρα</th>
-              </tr>
-            </thead>
-            <tbody>
-              {peaks.map((p) => (
-                <tr class="border-b border-earth/10">
-                  <th scope="row" class="py-2 pr-2 font-normal text-ink text-left">
-                    {p.name}{p.lat === null && <span class="text-earth/50"> (χωρίς στίγμα)</span>}
-                  </th>
-                  <td class="py-2 pl-2 text-right tabular-nums text-earth">{p.ele}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <p class="eyebrow text-earth mb-2">Νερά</p>
-          <p class="text-earth mb-10">{map.data.rivers.join(' · ')}</p>
-
-          {map.data.storyPins.length > 0 && (
-            <>
-              <p class="eyebrow text-earth mb-3">Πού ανήκει κάθε θέμα</p>
-              <ul class="text-sm text-earth space-y-1 mb-10">
-                {map.data.storyPins.map((s) => (
-                  <li>
-                    <span class="tabular-nums text-earth/60">{String(s.topicOrder).padStart(2, '0')}</span>
-                    {' '}<span class="text-ink">{s.placeName}</span> — {s.note}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-
-          <div class="pt-6 border-t border-earth/20 text-sm text-earth/70 leading-relaxed space-y-2">
-            <p>
-              Υψόμετρα: {map.data.elevationAuthority ?? 'επίσημες τιμές'} — ελεγμένα {map.data.elevationChecked}.
-            </p>
-            {disputed.length > 0 && (
-              <p>
-                * Το OpenStreetMap δίνει{' '}
-                {disputed.map((d) => `${d.name} ${d.eleOsm} μ.`).join(' · ')}
-                Η διαφορά δεν είναι λάθος: η ΓΥΣ μετρά την έδρα του οικισμού, το OSM ένα
-                σημείο στην πλαγιά. Στα αμφιθεατρικά χωριά του Μαινάλου η υψομετρική
-                διαφορά μέσα στον ίδιο οικισμό ξεπερνά τα εκατό μέτρα. Κρατάμε την
-                επίσημη τιμή.
-              </p>
-            )}
-            {noCoords.length > 0 && (
-              <p>Χωρίς στίγμα ακόμα: {noCoords.map((n) => n.name).join(' · ')}.</p>
-            )}
-            <p>{map.data.source}</p>
-          </div>
-        </section>
-      )}
     </div>
   </article>
 </BaseLayout>

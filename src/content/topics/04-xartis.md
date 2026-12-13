@@ -2,9 +2,9 @@
 issue: "01-orini-arkadia"
 order: 4
 section: "Τόποι"
-kind: "Χάρτης"
+kind: map
 title: "Χάρτης του τεύχους"
 standfirst: "Κορυφές και χωριά, με υψόμετρα και αποστάσεις"
-status: published
+status: open
 mapRef: "01-orini-arkadia"
 ---

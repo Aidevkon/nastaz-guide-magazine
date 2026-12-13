@@ -77,7 +77,8 @@ Gates: build **11 σελίδες** · board **19 θέματα / 5 ενότητε
 
 | 6 | **Home hero issue number → `Τεύχος #01` above the headline.** Mobile: centred above the cover card (masthead label `md:`-only, so never doubled). Desktop: above the `<h1>`, left-aligned; masthead keeps its own. The bottom `Τεύχος 01` span is gone and the «Άνοιξε το τεύχος →» link stays bottom-right alone (owner choice A). Verified 390 + 1440: label centred/above card, no overflow, one visible issue number on mobile. | this commit |
 | 6 | Issue board: 19 topics / 6 sections, map data (#4), editor's note → #1 | `aa415a0` |
-| 6 | Elevation authority ΓΥΣ/ΕΛΣΤΑΤ, owner coordinates, ADR-002 amendment | _this commit_ |
+| 6 | Elevation authority ΓΥΣ/ΕΛΣΤΑΤ, owner coordinates, ADR-002 amendment | `fdf9e8d` |
+| 7 | Issue model step 1: 5 sections locked, kind `map`, status `open`, #4 stripped to one line | _this commit_ |
 
 ## Next (in order)
 

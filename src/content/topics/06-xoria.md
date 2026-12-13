@@ -5,6 +5,6 @@ section: "Τόποι"
 kind: "Ρεπορτάζ"
 title: "Χωριά"
 standfirst: "Σύντομο πορτρέτο ανά χωριό"
-status: planned
+status: open
 chapterHub: true
 ---

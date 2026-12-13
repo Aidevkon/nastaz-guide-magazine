@@ -283,7 +283,7 @@ const villagesCollection = defineCollection({
 
 /**
  * Topics — the issue is a THEMATIC BOARD, not a region + villages.
- * One file per topic in `src/content/topics/NN-slug.md`, 19 topics in 6 sections.
+ * One file per topic in `src/content/topics/NN-slug.md`, 19 topics in 5 sections.
  * `issue` + `order` are required so Τεύχος 02 can live beside Τεύχος 01.
  */
 const topicsCollection = defineCollection({
@@ -292,16 +292,16 @@ const topicsCollection = defineCollection({
     issue: z.string(),
     /** Position on the issue board, 1..n. Editor-controlled, never sorted by kind. */
     order: z.number().int().positive(),
-    section: z.enum(['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Spots', 'Κλείσιμο']),
+    section: z.enum(['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Κλείσιμο']),
     /** Locked enum: add a line only when a real issue needs a new format. */
     kind: z.enum([
-      'Editor’s Note', 'Word', 'Field Notes', 'Χάρτης', 'Περιγραφικό', 'Ρεπορτάζ',
+      'Editor’s Note', 'Word', 'Field Notes', 'map', 'Περιγραφικό', 'Ρεπορτάζ',
       'Σημείωση', 'Προφίλ', 'At Work With', 'Odd Jobs', 'Cult Rooms', 'Δοκίμιο',
       'Object Matters', 'Seasonal Produce', 'How to', 'Top Tip', 'Point of View',
     ]),
     title: z.string(),
     standfirst: z.string().optional(),
-    status: z.enum(['planned', 'draft', 'published']).default('planned'),
+    status: z.enum(['open', 'planned', 'draft', 'published']).default('planned'),
     /** #6 is the hub that links to the published chapters (ADR-002 guides). */
     chapterHub: z.boolean().default(false),
     /** #4 points at a maps/*.json record. */
