@@ -22,15 +22,18 @@ const arc = mapData.arc;
 const stations = profile.stations;
 const samples = profile.samples;
 
-/** Stops that carry a sourced road leg to the next stop. */
-const legs = stations.slice(0, -1).map((s, i) => ({
-  from: s,
-  to: stations[i + 1],
-  km: mapData.points.find((p) => p.id === s.id)?.distance_to_next_km,
-  min: mapData.points.find((p) => p.id === s.id)?.drive_min,
-}));
+/** Every stop measured from Vytina, because Vytina is the gateway. */
+const rows = stations.map((s) => {
+  const pt = mapData.points.find((p) => p.id === s.id);
+  return {
+    stop: s,
+    km: pt?.distance_from_vytina_km,
+    min: pt?.drive_from_vytina_min,
+    source: pt?.distance_source,
+  };
+});
 
-const sourced = legs.every((l) => typeof l.km === 'number' && typeof l.min === 'number');
+const sourced = rows.every((r) => typeof r.km === 'number' && typeof r.min === 'number');
 
 /** Greek number formatting: thousands separator dot, decimal comma. */
 const el = (n: number, digits = 0) =>
@@ -67,40 +70,41 @@ const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
         <caption class="sr-only">Αποστάσεις και χρόνοι οδήγησης στο τόξο του Μαινάλου</caption>
         <thead>
           <tr>
-            <th scope="col">Στάση</th>
+            <th scope="col">Από τη Βυτίνα</th>
             <th scope="col" class="num">Υψόμετρο</th>
-            <th scope="col" class="num">Έως επόμενη</th>
+            <th scope="col" class="num">Απόσταση</th>
             <th scope="col" class="num">Οδήγηση</th>
           </tr>
         </thead>
         <tbody>
-          {legs.map((l) => (
+          {rows.filter((r) => r.km != null).sort((a, b) => a.km - b.km).map((r) => (
             <tr>
-              <th scope="row">{l.from.name}</th>
-              <td class="num">{l.from.elevation_m ? `${el(l.from.elevation_m)} μ.` : '—'}</td>
-              <td class="num">{el(l.km, 1)} χλμ</td>
-              <td class="num">≈{el(l.min)}′</td>
+              <th scope="row">{r.stop.name.replace('Κάστρο Καρύταινας', 'Καρύταινα')}</th>
+              <td class="num">
+                {(() => {
+                  const e = r.stop.elevation_m ?? mapData.points.find((p) => p.id === r.stop.id)?.elevation_m;
+                  return e ? `${el(e)} μ.` : '—';
+                })()}
+              </td>
+              <td class="num">{el(r.km, 1)} χλμ</td>
+              <td class="num">≈{el(r.min)}′</td>
             </tr>
           ))}
-          <tr>
-            <th scope="row">{stations[stations.length - 1].name}</th>
-            <td class="num">—</td>
-            <td class="num">—</td>
-            <td class="num">—</td>
-          </tr>
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">Σύνολο</th>
+            <th scope="row">Σημείωση</th>
             <td class="num"></td>
-            <td class="num">{arc.total_km} χλμ</td>
-            <td class="num">≈{arc.total_drive_min}′</td>
+            <td class="num" colspan="2">
+              Η Βυτίνα είναι η πύλη· τα χιλιόμετρα μετρώνται από εκεί, όχι σωρευτικά.
+            </td>
           </tr>
         </tfoot>
       </table>
       <p class="map-note">
-        Αποστάσεις και χρόνοι: OSRM σε στεγνό οδόστρωμα, χωρίς χιόνι και χωρίς κίνηση.
-        Τον χειμώνα το οδόστρωμα είναι χειρότερο και δεν υπολογίζεται εδώ.
+        Αποστάσεις και χρόνοι από τη Βυτίνα: OSRM, εκτός από την Καρύταινα (Google Maps).
+        Στεγνό οδόστρωμα, χωρίς χιόνι και χωρίς κίνηση· τον χειμώνα οι χρόνοι είναι μεγαλύτεροι.
+        Απόσταση σημαίνει τον συντομότερο δρόμο, όχι τη σειρά του τόξου.
       </p>
     </div>
   )}
