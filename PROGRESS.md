@@ -34,6 +34,20 @@ Gates: build **11 σελίδες** · board **19 θέματα / 5 ενότητε
 | 5 | Anti-Wikipedia rules in promptinclude + AGENTS.md |
 | + | `editorsClosing: { editorsChoice, wineChoice? }` — editorial sign-off box |
 
+## Χάρτης #4 — βήμα 3β-1 (2026-12-14, owner: «3β-1 και σταματάμε»)
+
+Ο χάρτης μπήκε στη σελίδα του θέματος #4 ως **framed card** (όπως τα microsites), με τα χρώματα του ADR-003 και το υπόμνημα **κάτω δεξιά μέσα στο κάδρο**.
+
+- `src/components/MapSheet.astro` — zero JS. Inline SVG (`?raw`), πίνακας αποστάσεων/χρόνων, λωρίδα υψομετρικού προφίλ (SVG, χωρίς βιβλιοθήκη), γραμμή έκδοσης + ημερομηνία ελέγχου, σημείωση «όχι μονοπάτι» με παραπομπή στο Menalon Trail.
+- `src/data/map-points.json` — `arc` (5 σκέλη OSRM, 78 χλμ / ≈94′), `map_version`, `map_checked_at`, `distance_to_next_km`, `drive_min`, `map_visibility`.
+- `src/data/elevation-profile.json` — δείγματα DEM Copernicus GLO-30 κατά μήκος του τόξου, 376–1.220 μ.
+- `src/assets/maps/01-orini-arkadia.svg` — 141,4 KB, κάδρο 988×988, υπόμνημα δεξιά, footer μόνο ODbL (τα υπόλοιπα στο colophon).
+- `public/images/01-orini-arkadia-hillshade.webp` — 127 KB, **εξωτερικό** lazy, opacity 0.25, mix-blend multiply.
+
+**ΧΩΡΙΣ ΠΗΓΗ — δεν δημοσιεύονται:** `season_note` (χιόνι/αλυσίδες) και `practical` (φαρμακείο/ΑΤΜ/βenzίνη/κάλυψη κινητού). Μένουν κενά στο JSON μέχρι να βρεθεί πηγή.
+
+Μένει (δεν έγινε, owner είπε σταματάμε): drawer με κουμπιά (3β-2, χρειάζεται πρώτο JS island), εικονίδια είδους, `season_note`/`practical` (3β-3).
+
 ## Done
 
 | Phase | Outcome | Commit(s) |

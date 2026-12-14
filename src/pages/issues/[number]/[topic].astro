@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import MapSheet from '@/components/MapSheet.astro';
 
 export async function getStaticPaths() {
   const topics = await getCollection('topics', (t) => t.data.status === 'published');
@@ -36,6 +37,8 @@ const wordCount = (topic.body ?? '').trim().split(/\s+/).filter(Boolean).length;
       <div class="eyebrow text-earth mb-3">{topic.data.kind === 'map' ? 'Χάρτης' : topic.data.kind}</div>
       <h1 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">{topic.data.title}</h1>
       {topic.data.standfirst && <p class="text-lead text-brand-ink leading-relaxed mb-12">{topic.data.standfirst}</p>}
+
+      {topic.data.kind === 'map' && <MapSheet />}
 
       {wordCount > 0 && (
         <div class="prose-editorial text-earth leading-[1.8]">
