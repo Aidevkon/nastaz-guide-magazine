@@ -420,6 +420,9 @@
   align-items: baseline;
   padding: 1.125rem 0;
   border-top: 1px solid color-mix(in srgb, var(--earth) 18%, transparent);
+  /* an anchor link lands on this row — give it breathing room below the top
+     edge, same offset as the village fold (.scroll-mt-6) */
+  scroll-margin-top: 1.5rem;
 }
 .index-row:last-child {
   border-bottom: 1px solid color-mix(in srgb, var(--earth) 18%, transparent);

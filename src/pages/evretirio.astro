@@ -286,6 +286,14 @@ const listLd = {
           ? target
           : target.closest('details.village-fold');
       if (fold && !fold.open) fold.open = true;
+      // The browser scrolls to the anchor BEFORE the fold is open, so the entry
+      // has zero height and the page stays at the top. Scroll again once the
+      // fold is open, leaving 24px of air above the row (the native hash jump
+      // lands flush at 0 and ignores scroll-margin).
+      requestAnimationFrame(() => {
+        const y = target.getBoundingClientRect().top + scrollY - 24;
+        scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+      });
     }
     openTargetFold();
     addEventListener('hashchange', openTargetFold);

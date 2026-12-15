@@ -333,3 +333,29 @@ the lazy `<image>`; `.map-frame svg` and `.map-plate img` now also carry
 
 **Gates.** build 11 pages · hits group present, 28 transparent circles, 3 index
 links in `dist` · 0 collisions · `audit:guides` **3 pass / 0 fail across 4 pages**.
+
+## 2026-12-15 — SVG root width/height and the index anchor offset
+
+**Owner choice: A** — the inline SVG stays the interactive map (28 hit areas, 3
+index links) and the plate stays an `<img>` that loads only when opened.
+
+- `build_v3.py` now emits `width="988" height="988"` on the SVG root (it had
+  only a viewBox, so `naturalWidth` read 150 instead of 988). Both the inline
+  copy and `public/images/01-orini-arkadia-map.svg` carry it.
+
+**The anchor bug was real and bigger than an offset.** Opening
+`/evretirio/#entry-moni-prodromou` left the reader at `scrollY: 0` with the
+entry 3 691 px below the fold: the browser scrolls to the anchor *before* the
+`<details>` is opened, so the entry had no height yet. `openTargetFold()` opened
+the fold but never re-scrolled.
+
+- re-scroll in a `requestAnimationFrame` after the fold opens: `top = rect.top +
+  scrollY - 24`
+- `.index-row { scroll-margin-top: 1.5rem }` (same air as the village fold)
+
+**Measured in browser:** `scrollY 3667`, target `top 24 px`, `inView true`.
+A stale `colophon.D7YQAjT0.css` from the browser cache briefly masked the fix —
+checked with a cache-buster, the served CSS is `DHFoF3o_`.
+
+**Gates.** build 11 pages · `audit:guides` **3 pass / 0 fail** · `audit:evretirio`
+**15/15 passed**.
