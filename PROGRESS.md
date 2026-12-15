@@ -289,3 +289,23 @@ The orphan link «Σημείωμα του Τεύχους →» below the rail wa
 **Still forbidden in the rail:** individual venues. The rail is issue note + guides, nothing else. A venue appears only inside a guide body as a spot.
 
 **Measured after a clean build.** `dist/index.html` rail codes: `(01-00)`, `(01-02)`, `(01-03)`. Orphan link occurrences: **0**. Rail cards: 3. `audit:guides` → **3 pass, 0 fail across 4 pages**.
+
+## 2026-12-15 — Map plate on mobile: dvh height, 250% image (owner review)
+
+The owner reported the full-screen plate could not be panned or zoomed on a phone.
+Root cause: the plate was `100vh` tall and the `<img>` inside it was `width:100%`,
+so the image rendered at the viewport width — **identical to the inline map**, with
+nothing to pan.
+
+- `.map-plate` height `100vh` → **`100dvh`** (mobile browser chrome must not clip it)
+- `@media (max-width:640px)`: plate image `width:250%` (≈1165 px in a 481 px
+  viewport) so the plate is **2.4×** the screen and `overflow:auto` pans it
+- `-webkit-overflow-scrolling: touch`
+- measured in browser: viewport 481 px, img 1165 px, scrollWidth 1165 px,
+  `touch-action: auto` (nothing blocks native pinch)
+
+No `#map-container` / `touch-action` rule exists anywhere in the repo — the CSS
+quoted by the owner comes from a pan/zoom tutorial, not this codebase.
+
+**Status of topic #4:** temporarily `published` so the page can be reviewed. It is
+**not deployed** — production still serves the previous version.

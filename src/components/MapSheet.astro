@@ -230,8 +230,9 @@ const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
     max-width: none;
     max-height: none;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh; /* dvh, not vh: mobile browser chrome must not clip it */
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .map-plate::backdrop {
@@ -244,6 +245,16 @@ const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
     height: auto;
     max-width: 1400px;
     margin: 0 auto;
+  }
+
+  /* on a phone the plate image must be LARGER than the viewport,
+     otherwise there is nothing to pan and the plate is a copy of the inline map */
+  @media (max-width: 640px) {
+    .map-plate img {
+      width: 250%;
+      max-width: none;
+      margin: 0;
+    }
   }
 
   .map-plate-close {

@@ -5,6 +5,6 @@ section: "Τόποι"
 kind: map
 title: "Χάρτης του τεύχους"
 standfirst: "Κορυφές και χωριά, με υψόμετρα και αποστάσεις"
-status: open
+status: published
 mapRef: "01-orini-arkadia"
 ---
