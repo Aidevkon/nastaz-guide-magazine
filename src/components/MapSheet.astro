@@ -1,0 +1,398 @@
+---
+/**
+ * MapSheet — the Issue 01 map, its distance table and its elevation profile.
+ *
+ * Owner spec 2026-12-14 (step 3β-1):
+ *   • the map sits in a framed card, like the venue microsites
+ *   • below it: distance table, elevation profile strip, map version + check date
+ *   • zero JavaScript
+ *
+ * Data sources (all inside src/data/, no invention):
+ *   map-points.json      — points, arc order, OSRM distances and drive times
+ *   elevation-profile.json — DEM samples along the arc (Copernicus GLO-30)
+ *
+ * Anything without a source stays out of the page. `season_note` and
+ * `practical` are explicitly "ΧΩΡΙΣ ΠΗΓΗ" in the data, so they are not rendered.
+ */
+import mapSvg from '@/assets/maps/01-orini-arkadia.svg?raw';
+import mapData from '@/data/map-points.json';
+import profile from '@/data/elevation-profile.json';
+
+const arc = mapData.arc;
+const stations = profile.stations;
+const samples = profile.samples;
+
+/** Every stop measured from Vytina, because Vytina is the gateway. */
+const rows = stations.map((s) => {
+  const pt = mapData.points.find((p) => p.id === s.id);
+  return {
+    stop: s,
+    km: pt?.distance_from_vytina_km,
+    min: pt?.drive_from_vytina_min,
+    source: pt?.distance_source,
+  };
+});
+
+const sourced = rows.every((r) => typeof r.km === 'number' && typeof r.min === 'number');
+
+/** Greek number formatting: thousands separator dot, decimal comma. */
+const el = (n: number, digits = 0) =>
+  n.toLocaleString('el-GR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/* ── elevation profile strip ──────────────────────────────────────────────
+   A thin, quiet line. No axes grid, no chart library: two labels and the
+   station ticks. Built from the DEM samples that already exist.          */
+const PW = 860;            // matches the map width so the two align
+const PH = 96;
+const PADB = 18;           // bottom padding for station names
+const minKm = 0;
+const maxKm = samples[samples.length - 1][0];
+const eles = samples.map(([, e]) => e);
+const minE = Math.floor(Math.min(...eles) / 100) * 100;
+const maxE = Math.ceil(Math.max(...eles) / 100) * 100;
+
+const sx = (km) => (km / maxKm) * PW;
+const sy = (e) => PH - PADB - ((e - minE) / (maxE - minE)) * (PH - PADB - 10);
+
+const line = samples.map(([km, e], i) => `${i === 0 ? 'M' : 'L'}${sx(km).toFixed(1)} ${sy(e).toFixed(1)}`).join('');
+const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
+---
+
+<figure class="map-sheet not-prose my-12">
+  <!-- framed map card, like the venue microsites -->
+  <div class="map-frame">
+    <Fragment set:html={mapSvg} />
+
+    <!-- native popover: zero JavaScript, Escape closes it -->
+    <button
+      type="button"
+      class="map-expand"
+      popovertarget="map-plate"
+      aria-label="Άνοιγμα του χάρτη σε πλήρη οθόνη"
+    >
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" />
+      </svg>
+      <span>Μεγέθυνση</span>
+    </button>
+  </div>
+
+  <!-- the plate: the vector map on its own, pinch-zoomable and vector-sharp -->
+  <div id="map-plate" popover class="map-plate" aria-label="Χάρτης του Μαινάλου σε πλήρη οθόνη">
+    <button type="button" class="map-plate-close" popovertarget="map-plate" popovertargetaction="hide" aria-label="Κλείσιμο">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 3l10 10M13 3L3 13" />
+      </svg>
+    </button>
+    <img src="/images/01-orini-arkadia-map.svg" alt="Τοπογραφικός χάρτης του Μαινάλου: έξι χωριά, τέσσερα hidden gems, τέσσερις κορυφές, έξι ορόσημα, ποτάμια και ο οδικός άξονας του τόξου." width="988" height="988" loading="lazy" decoding="async" />
+  </div>
+
+  {sourced && (
+    <div class="map-table-wrap">
+      <table class="map-table">
+        <caption class="sr-only">Αποστάσεις και χρόνοι οδήγησης στο τόξο του Μαινάλου</caption>
+        <thead>
+          <tr>
+            <th scope="col">Από τη Βυτίνα</th>
+            <th scope="col" class="num">Υψόμετρο</th>
+            <th scope="col" class="num">Απόσταση</th>
+            <th scope="col" class="num">Οδήγηση</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.filter((r) => r.km != null).sort((a, b) => a.km - b.km).map((r) => (
+            <tr>
+              <th scope="row">{r.stop.name.replace('Κάστρο Καρύταινας', 'Καρύταινα')}</th>
+              <td class="num">
+                {(() => {
+                  const e = r.stop.elevation_m ?? mapData.points.find((p) => p.id === r.stop.id)?.elevation_m;
+                  return e ? `${el(e)} μ.` : '—';
+                })()}
+              </td>
+              <td class="num">{el(r.km, 1)} χλμ</td>
+              <td class="num">≈{el(r.min)}′</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Σημείωση</th>
+            <td class="num"></td>
+            <td class="num" colspan="2">
+              Η Βυτίνα είναι η πύλη· τα χιλιόμετρα μετρώνται από εκεί, όχι σωρευτικά.
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="map-note">
+        Αποστάσεις και χρόνοι από τη Βυτίνα: OSRM, εκτός από την Καρύταινα (Google Maps).
+        Στεγνό οδόστρωμα, χωρίς χιόνι και χωρίς κίνηση· τον χειμώνα οι χρόνοι είναι μεγαλύτεροι.
+        Απόσταση σημαίνει τον συντομότερο δρόμο, όχι τη σειρά του τόξου.
+      </p>
+    </div>
+  )}
+
+  <!-- elevation profile: a thin quiet strip, no chart library -->
+  <div class="map-profile">
+    <svg viewBox={`0 0 ${PW} ${PH}`} role="img" aria-labelledby="profile-title profile-desc" preserveAspectRatio="none" width="100%" height={PH}>
+      <title id="profile-title">Υψομετρικό προφίλ του τόξου του Μαινάλου</title>
+      <desc id="profile-desc">
+        Από τη Βυτίνα στα 1.033 μέτρα έως το Κάστρο Καρύταινας. Το ψηλότερο σημείο της διαδρομής
+        είναι {el(Math.round(Math.max(...eles)))} μέτρα.
+      </desc>
+
+      <path d={area} fill="var(--stone)" fill-opacity="0.28" />
+      <path d={line} fill="none" stroke="var(--earth-soft)" stroke-width="1.1" stroke-linejoin="round" />
+
+      {stations.map((s) => (
+        <g>
+          <line x1={sx(s.km)} y1={sy(1200)} x2={sx(s.km)} y2={PH - PADB} stroke="var(--stone)" stroke-width="0.7" stroke-dasharray="2 3" />
+          <circle cx={sx(s.km)} cy={sy(s.dem_m)} r="2.2" fill="var(--ink)" />
+        </g>
+      ))}
+    </svg>
+    <div class="map-profile-labels" aria-hidden="true">
+      {stations.map((s) => (
+        <span style={`left:${(s.km / maxKm) * 100}%`}>{s.name.replace('Κάστρο ', '')}</span>
+      ))}
+    </div>
+  </div>
+
+  <figcaption class="map-version">
+    <span class="map-ver-num">Χάρτης v{mapData.map_version} · Έλεγχος {mapData.map_checked_at}</span>
+    <span class="map-ver-note">
+      Ο χάρτης δείχνει οδική σύνδεση και γενική κατεύθυνση, όχι μονοπάτι.
+      Για πεζοπορία, επίσημη πηγή: <a href="https://menalontrail.eu/" rel="noopener">Menalon Trail</a>.
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .map-sheet {
+    margin-inline: auto;
+    max-width: 62ch;
+  }
+
+  /* the framed card — same radius, hairline and surface as the microsites */
+  .map-frame {
+    background: var(--surface);
+    border: 1px solid var(--stone);
+    border-radius: 2px;
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+
+  .map-frame {
+    position: relative;
+  }
+
+  .map-frame :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Δ: the lazy hillshade <image> sits inside the SVG on a paper rect; this
+       keeps the same tone while that WebP is still loading. */
+    background: var(--paper);
+  }
+
+  /* the expand affordance: quiet, top-right, never over the legend */
+  .map-expand {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--earth-soft);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--stone);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .map-expand:hover {
+    color: var(--ink);
+    border-color: var(--earth-soft);
+  }
+
+  .map-expand:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* full-screen plate: native popover, no JavaScript */
+  .map-plate {
+    padding: 0;
+    border: none;
+    background: var(--surface);
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh; /* dvh, not vh: mobile browser chrome must not clip it */
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .map-plate::backdrop {
+    background: rgb(54 53 49 / 0.82);
+  }
+
+  .map-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 1400px;
+    margin: 0 auto;
+    /* Δ: before the lazy SVG/WebP paints, show the same paper tone as the map
+       base — no white flash on a slow connection. */
+    background: var(--paper);
+  }
+
+  /* on a phone the plate image must be LARGER than the viewport,
+     otherwise there is nothing to pan and the plate is a copy of the inline map */
+  @media (max-width: 640px) {
+    .map-plate img {
+      width: 250%;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  .map-plate-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--stone);
+    border-radius: 2px;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-expand {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .map-expand span {
+      display: none;
+    }
+
+    .map-expand {
+      min-width: 32px;
+      justify-content: center;
+      padding: 0.35rem;
+    }
+  }
+
+  /* distance table: quiet, right-aligned numbers, no zebra stripes */
+  .map-table-wrap {
+    margin-top: 1.5rem;
+  }
+
+  .map-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    color: var(--earth-soft);
+  }
+
+  .map-table th,
+  .map-table td {
+    padding: 0.4rem 0;
+    text-align: left;
+    font-weight: 400;
+    border-bottom: 1px solid var(--stone);
+  }
+
+  .map-table thead th {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .map-table tbody th {
+    color: var(--ink);
+  }
+
+  .map-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .map-table tfoot th,
+  .map-table tfoot td {
+    border-bottom: none;
+    padding-top: 0.6rem;
+    color: var(--ink);
+  }
+
+  .map-note {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--earth-soft);
+  }
+
+  /* elevation profile */
+  .map-profile {
+    margin-top: 1.75rem;
+  }
+
+  .map-profile svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* labels sit exactly under their tick, not evenly spread */
+  .map-profile-labels {
+    position: relative;
+    height: 1.1rem;
+    margin-top: 0.35rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--earth-soft);
+  }
+
+  .map-profile-labels span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .map-profile-labels span:first-child {
+    transform: none;
+  }
+
+  .map-profile-labels span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .map-version {
+    margin-top: 1.25rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--earth-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .map-table {
+      font-size: 0.75rem;
+    }
+  }
+</style>

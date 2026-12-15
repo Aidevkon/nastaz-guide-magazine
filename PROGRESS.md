@@ -5,63 +5,21 @@ that delivered the milestone (DOX rule, see AGENTS.md).
 
 ## Current phase
 
-**Hero issue number is `Τεύχος #01`, centred above the cover card on mobile (2026-12-11, owner directive).**
+**Το τεύχος είναι ΘΕΜΑΤΟΛΟΓΙΟ: 19 θέματα σε 6 ενότητες, με τον χάρτη ως θέμα #4 (2026-12-13, owner directive).**
 
-The home hero carried the issue number at the **bottom** of the left column, sharing a row with «Άνοιξε το τεύχος →». Because the cover card is `order-first` on mobile, that put the number *last* — after the photo, after the contents list. It now rises above the headline, and the hash returns where it belongs: the **issue** is the object, so `#` names it (it was removed from the chapter rail earlier for exactly that reason).
+Το `/issues/01/` δεν δείχνει πια πρόζα — δείχνει **board**. Η πρόζα μετακόμισε αυτούσια στο θέμα #1 «Ανηφορικά».
 
-- **Mobile:** a centred `Τεύχος #01` sits above the cover card, outside the grid. The masthead's own `Τεύχος 01` is `md:`-only, so the card never shows two.
-- **Desktop:** `Τεύχος #01` sits above the `<h1>`, left-aligned with the type column; the masthead keeps its label.
-- **«Άνοιξε το τεύχος →» does not move** (owner choice A): it stays at the bottom, now `justify-end` alone, and remains the reading gate.
+- **19 αρχεία** στο `src/content/topics/`, ένα ανά θέμα. `issue` + `order` υποχρεωτικά (Τεύχος 02 έτοιμο).
+- **6 ενότητες κλειδωμένο enum**: Άνοιγμα · Τόποι · Άνθρωποι · Μύθος και γεύση · **Spots** · Κλείσιμο. Το «Spots» μπήκε από τώρα ως θέση, χωρίς θέματα — δεν εμφανίζεται αν άδειο.
+- **17 τύποι κλειδωμένο enum** (`Editor’s Note`, `Field Notes`, `At Work With`, `Object Matters`…). Ο 18ος του πίνακα ήταν διπλότυπη «Σημείωση».
+- **#6 είναι κόμβος**, όχι διπλή λίστα: δείχνει τα δημοσιευμένα κεφάλαια (Βυτίνα 01, Δημητσάνα 02) μέσα στο board.
+- **#5 οριστικοποιήθηκε ως «Κορυφές: Οι όψεις του Μαινάλου»** — μόνο Μαίναλο, τρεις όψεις (αλπική / δασική / δύση vs ανατολή). Ο Πάρνωνας βγήκε.
+- **Ο χάρτης (#4) δημοσιεύεται ως πίνακας δεδομένων από τώρα**: 16 χωριά + 4 κορυφές κατά υψόμετρο, νερά, και πού ανήκει κάθε θέμα. Είναι το text equivalent του SVG· όταν έρθει το QGIS master, μπαίνει δίπλα, δεν αντικαθιστά.
+- **Υψόμετρα: αυθεντία = ΓΥΣ / ΕΛΣΤΑΤ** — υψόμετρο **έδρας οικισμού**, όχι τυχαίο node. Το `eleOsm` κρατείται ως έλεγχος. Τιμές ΓΥΣ: Μαγούλιανα 1250 (φτάνει 1365 στην κορυφή του οικισμού) · Αλωνίσταινα 1220 · **Στεμνίτσα 1083** · Καρύταινα 483 (κάστρο 580).
+- **Μία μόνο διαφορά ≥50μ μένει** και δημοσιεύεται με αστερίσκο: **Στεμνίτσα** (OSM 946 = το χαμηλό δυτικό άκρο προς Λούσιο, λόγω κατωφέρειας). Οι άλλες τρεις έκλεισαν μόλις μπήκαν τα επίσημα στοιχεία. Η υποσημείωση εξηγεί *γιατί* διαφέρουν — δεν είναι λάθος, μετρούν άλλο σημείο.
+- **Μηδέν «χωρίς στίγμα»**: οι 4 συντεταγμένες του συντάκτη μπήκαν (Ζυγοβίστι 37.5472/22.0789 · Σφεντάμι 37.6514/22.2561 · Αϊντίνης 37.6389/22.2650 · Πλειοβούνι 37.6186/22.2417). Θα επαληθευτούν ξανά στο QGIS.
 
-Measured: mobile 390 — label centred (7.5px), `labelAboveCard: true`, masthead hidden, one visible «Τεύχος», zero horizontal overflow. Desktop 1440 — label 253px, h1 310px, `labelAboveH1: true`, masthead visible, link right-aligned.
-
-**Previous — Guides open in type, photos move inside; rail numbers are chapter-only (2026-12-11, owner directive).**
-
-Owner decisions this session, all implemented and live-verified on a Cloudflare preview:
-
-1. **Guide pages open with prose, not a photograph** (same principle as the issue note). The full-bleed hero is gone; `<h1>` + dek + the first paragraph come first, then the cover photo as a centred `380px` inset with its natural aspect ratio (Vytina 3:4, Dimitsana 4:3), then the body. This removes the 16:9 frame's permanent **53–58% portrait crop** outright. The photo is a plain `<figure class="guide-inset">` that follows the opening paragraph in DOM order at every width — no reordering, so the reading sequence is identical on phone and desktop. Both published guides change together — never one guide type-first and another photo-first.
-2. **Road-trip pills and the Vibe check move to the end of the article** (owner choice: «στο τέλος»), after the body and Πηγές, before the Στάσεις section. Sticky side column was rejected.
-3. **Guide titles follow one `<Place>: <Phrase>` schema.** Δημητσάνα is now «Δημητσάνα: Το Νερό Που Έφτιαχνε Μπαρούτι», matching «Βυτίνα: Πέτρα, Δάσος και Κρύος Αέρας».
-4. **The rail belongs to the issue, so its numbers are chapter-only:** `00.` `01.` `02.` — no issue prefix, no parentheses, no dash, no `#`. The section heading «Μέσα στο Τεύχος 01» already names the issue.
-5. **Never `split(':')` a title for display.** Both the rail and the hero contents list truncated at the colon, which silently ate «Δημητσάνα:» once the new title schema landed. Both now render the full title.
-6. **Hero metadata row dissolved:** «Τεύχος 01» sits left and «Άνοιξε το τεύχος →» right on one baseline; «Δεκ 2026» is gone.
-
-Gate: build 8 pages · `audit:guides` 3 pass / 0 fail · live HTTP 200 on `/`, `/issues/01/`, `/guides/03-vytina/`, `/guides/02-dimitsana/` · zero `(01-XX)` and zero `01.NN` left anywhere in `dist/`.
-
-**Previous — ADR-004 shipped — home hero is now a magazine cover (2026-12-10).**
-
-The owner approved `site-pipeline/ADR-004-hero-as-cover.md` and its incorporation into both `nastaz-guide.promptinclude.md` and `AGENTS.md` (Home = magazine cover, per-issue colour field, portrait 4:5 cover card, reading-gate CTA). **Implemented (owner GO, same day):** `src/pages/index.astro` now renders a split `7fr 5fr` grid — left column carries the issue in type (eyebrow row, `Πού πάμε;` as the single `<h1>`, region, leadHook, published-guide list with real titles, reading-gate CTA), right column carries a portrait `3:4` cover card (`max-width:440px`, CSS spine via `::before`, cast shadow) with HTML cover typography (`nastaz` masthead, `Τεύχος 01`, region, `poeticDistance`) over two contrast scrims. Only `--issue-accent` varies per issue (`#3B4D3B` for 01, measured 8.34:1 on cream = AAA). The old full-bleed hero (16/10, `sepia`, `object-bottom`) is gone. It amends ADR-002 §1 (home hero form) and ADR-003 (additive accent), not the issue model or palette.
-
-**Mobile stacking fix (2026-12-10, owner annotation):** the cover card now carries `order-first md:order-none`, so on a phone the printed object comes **first** and the issue text follows beneath it; at `md` and up both children return to `order: 0` (source order) and the desktop split `7fr 5fr` is untouched. DOM order is unchanged, so the `<h1>` still reads first for assistive tech.
-
-**Assets for the cover (2026-12-10):** `src/assets/mainalo_winter_window.jpg` (864×1152, exactly 3:4, JPEG q92 4:4:4, 201 KB) is the build input the eager `cover.ts` glob can see; the lossless PNG master stays in `src/assets/media/` **outside** the glob. The Astro build emits the only `.webp` (440w = 33 KB, 864w = 103 KB). Render verification: face ratio 0.7500 at both breakpoints, zero horizontal overflow (1440 and 390), one `<h1>`, Literata cream 80px/40px. Gates: build 8 pages · `audit:guides` 3 pass/0 fail · `a11y` 0 violations across 5 pages.
-
-**Previous — Phase 5 — Share cards + issue navigation (OG metadata, canonical, prev/next).**
-
-Every page now emits absolute `og:*` + `twitter:*` tags and a `rel="canonical"` link from `BaseLayout`. Guides, issue page and home pass a real 1200×630 WebP share card generated at build time via `getImage()`; print sheets stay `noindex`. Each guide ends with a prev/next pair derived from the same `publish.order` sequence the issue contents page uses, so the issue reads as a linear route.
-
-**Previous — Phase 4 — ADR-003 Brand Outlook live (Literata 400/500 only, no faux bold, `brand-ink` replaces the `terracotta` alias).**
-
-Canonical visual brand: `site-pipeline/ADR-003-brand-outlook.md`. Home, issue, guide and print pages all render Literata at 400/500 and the ADR-003 palette. Remaining ADR-003 items: K5 (producer Q&A), K6 (rail «Αξίζει να ξαναδιαβάσεις», needs Issue 02), microsite sync (phase 2, in `site-pipeline`).
-
-**Previous — Phase 3 — Content Model A: editorial JSON v3.9 is the source of truth (Neon pen restored).**
-
-The harness JSON (`src/content/guides-json/03-vytina.json`) is the single source
-for the published Βυτίνα guide; markdown guides remain only for drafts. Deployed
-to Cloudflare Workers and verified live.
-
-**v3.9 (session 2026-12-07):** the Βυτίνα guide now carries the **Neon pen** restored from the v3.7 draft (‘Το ξύλινο κούφωμα στον Φούρνο Λιαρόπουλου…’). The rooster recipe is now a traditional Arcadian recipe published by us — the restaurant name was removed from `recipe.id`/`recipe.fact_ids`/intro. Ταβέρνα Κληματαριά was added as a 6th Στάση card (label ‘Παρ–Κυρ’, honest weekend-only window). Harness schema relaxed to v3.9: `venue_refs[].time` accepts HH:MM **or** a short service-window label. Promise kept: prose rewritten by the LLM only (editorial-writer SKILL.md §7.2), never by string-replacement.
-
-The editorial structure is locked (Issue > Guide > Spot → microsite). The schema
-is locked (see `src/content/config.ts`). Βυτίνα is rewritten in the
-Andro.gr + Kinfolk voice with all new schema fields. The PDF trip-sheet pipeline
-is live (manual, Playwright global). GitHub repo renamed to
-`nastaz-guide-magazine`.
-
-What is **not yet done** before the pilot is publicly shippable:
-
-1. Real commissioned photography (currently Wikimedia Commons, CC-BY-SA).
-2. EN coverage and the 5 draft guides.
+Gates: build **11 σελίδες** · board **19 θέματα / 5 ενότητες με περιεχόμενο** · **2 δημοσιευμένα** θέματα · #4 πίνακας **20 γραμμές**, 2 captions, 8 storyPins, **1 αστερίσκος**, **0 «χωρίς στίγμα»** · `audit:guides` **3 pass / 0 fail**.
 
 ## Session A decisions (locked, durable)
 
@@ -75,6 +33,33 @@ What is **not yet done** before the pilot is publicly shippable:
 | 4 | `vibeCheck`: 3 fields (`bestSeason`, `idealFor[]`, `insiderWarning`) — no `soundtrack` |
 | 5 | Anti-Wikipedia rules in promptinclude + AGENTS.md |
 | + | `editorsClosing: { editorsChoice, wineChoice? }` — editorial sign-off box |
+
+## Χάρτης #4 — βήμα 3β-1 (2026-12-14, owner: «3β-1 και σταματάμε»)
+
+Ο χάρτης μπήκε στη σελίδα του θέματος #4 ως **framed card** (όπως τα microsites), με τα χρώματα του ADR-003 και το υπόμνημα **κάτω δεξιά μέσα στο κάδρο**.
+
+- `src/components/MapSheet.astro` — zero JS. Inline SVG (`?raw`), πίνακας αποστάσεων/χρόνων, λωρίδα υψομετρικού προφίλ (SVG, χωρίς βιβλιοθήκη), γραμμή έκδοσης + ημερομηνία ελέγχου, σημείωση «όχι μονοπάτι» με παραπομπή στο Menalon Trail.
+- `src/data/map-points.json` — `arc` (5 σκέλη OSRM, 78 χλμ / ≈94′), `map_version`, `map_checked_at`, `distance_to_next_km`, `drive_min`, `map_visibility`.
+- `src/data/elevation-profile.json` — δείγματα DEM Copernicus GLO-30 κατά μήκος του τόξου, 376–1.220 μ.
+- `src/assets/maps/01-orini-arkadia.svg` — 141,4 KB, κάδρο 988×988, υπόμνημα δεξιά, footer μόνο ODbL (τα υπόλοιπα στο colophon).
+- `public/images/01-orini-arkadia-hillshade.webp` — 127 KB, **εξωτερικό** lazy, opacity 0.25, mix-blend multiply.
+
+**ΧΩΡΙΣ ΠΗΓΗ — δεν δημοσιεύονται:** `season_note` (χιόνι/αλυσίδες) και `practical` (φαρμακείο/ΑΤΜ/βenzίνη/κάλυψη κινητού). Μένουν κενά στο JSON μέχρι να βρεθεί πηγή.
+
+**Χάρτης v1.1 (2026-12-14, owner corrections):**
+
+- **Οι αποστάσεις μετρώνται από τη Βυτίνα**, όχι σωρευτικά ανά σκέλος. Η Βυτίνα είναι η πύλη του συμπλέγματος. Πίνακας ταξινομημένος κατά απόσταση: Μαγούλιανα 10,8 · Δημητσάνα 20,7 · Λαγκάδια 22,9 · Στεμνίτσα 30,4 · Καρύταινα 46,7.
+- **Καρύταινα: 46,7 χλμ / 68′** — τιμή owner (Google Maps). Το OSRM δίνει 49,0/54′ και υποεκτιμά ορεινούς χρόνους· η διαφορά καταγράφεται στο `distance_note`.
+- **Hidden gem κύκλος ίδιος με γεμάτο** (r=4,2) με χοντρότερο περίγραμμα (2) — πριν ήταν μικρότερος και χανόταν.
+- Υψόμετρο Καρύταινας 580 μ. (κάστρο, ΓΥΣ), οικισμός 483.
+
+**Μεγέθυνση χάρτη (2026-12-14, owner: «προχώρα όπως τα είπες»):**
+
+- **Πλάκα full-screen με native popover — μηδέν JavaScript.** `<button popovertarget="map-plate">` + `<div popover>`. Το Escape κλείνει, το focus trap είναι εγγενές, δεν χρειάζεται ADR. Επιβεβαιωμένο κλικ σε browser: ανοίγει και κλείνει.
+- **Σύνδεσμος στο διάνυσμα:** `public/images/01-orini-arkadia-map.svg` (144.827 B) — ανοίγει σε δική του καρτέλα με απεριόριστο pinch-zoom, παραμένει vector.
+- Το κουμπί «Μεγέθυνση» κάθεται **πάνω αριστερά** στο κάδρο (το υπόμνημα είναι κάτω δεξιά, δεν συγκρούονται). Στο κινητό γίνεται μόνο εικονίδιο 32×32.
+
+Μένει (δεν έγινε): **μικρή πλάκα κινητού** (10 σημεία από το ίδιο `build_v3.py`), drawer με κουμπιά (3β-2, χρειάζεται πρώτο JS island + ADR), εικονίδια είδους, `season_note`/`practical` (3β-3).
 
 ## Done
 
@@ -118,12 +103,17 @@ What is **not yet done** before the pilot is publicly shippable:
 | 6 | **Rail coordinates are chapter-only** — `00.` `01.` `02.` — because the rail already sits under «Μέσα στο Τεύχος NN». Removed the issue prefix from the single generator in `index.astro`. Also removed `split(':')[0]` from the rail **and** the hero contents list, which had been truncating titles. | this commit |
 
 | 6 | **Home hero issue number → `Τεύχος #01` above the headline.** Mobile: centred above the cover card (masthead label `md:`-only, so never doubled). Desktop: above the `<h1>`, left-aligned; masthead keeps its own. The bottom `Τεύχος 01` span is gone and the «Άνοιξε το τεύχος →» link stays bottom-right alone (owner choice A). Verified 390 + 1440: label centred/above card, no overflow, one visible issue number on mobile. | this commit |
+| 6 | Issue board: 19 topics / 6 sections, map data (#4), editor's note → #1 | `aa415a0` |
+| 6 | Elevation authority ΓΥΣ/ΕΛΣΤΑΤ, owner coordinates, ADR-002 amendment | `fdf9e8d` |
+| 7 | Issue model step 1: 5 sections locked, kind `map`, status `open`, #4 stripped to one line | _this commit_ |
 
 ## Next (in order)
 
-1. **Real photography** — replace Wikimedia with commissioned or licensed images.
-2. **EN coverage** — translate the Βυτίνα guide (bilingual content collection).
-3. **Next 5 guides** — fill the 5 drafts when their editorial is ready.
+1. **QGIS master SVG** for #4 — όταν υπάρξει, μπαίνει δίπλα στον πίνακα (ποτέ αντί). Συντεταγμένες θα ταυτιστούν 100% τότε.
+2. **Τα 18 θέματα σε σώμα** — ένα-ένα, με το brief του καθενός. Καμία μαζική παραγωγή.
+3. **Επαλήθευση συντεταγμένων στο QGIS** — οι 4 του συντάκτη μπήκαν, μένει ο έλεγχος.
+4. **Η Στεμνίτσα** — η μόνη εναπομείνασα διαφορά· η επίσημη τιμή 1083 μένει.
+5. ~~ADR-002 προσθήκη~~ — **έγινε** (Amendment 2026-12-13, site-pipeline/ADR-002-issue-model.md, 174 γραμμές).
 
 ## Open questions
 
@@ -299,3 +289,47 @@ The orphan link «Σημείωμα του Τεύχους →» below the rail wa
 **Still forbidden in the rail:** individual venues. The rail is issue note + guides, nothing else. A venue appears only inside a guide body as a spot.
 
 **Measured after a clean build.** `dist/index.html` rail codes: `(01-00)`, `(01-02)`, `(01-03)`. Orphan link occurrences: **0**. Rail cards: 3. `audit:guides` → **3 pass, 0 fail across 4 pages**.
+
+## 2026-12-15 — Map plate on mobile: dvh height, 250% image (owner review)
+
+The owner reported the full-screen plate could not be panned or zoomed on a phone.
+Root cause: the plate was `100vh` tall and the `<img>` inside it was `width:100%`,
+so the image rendered at the viewport width — **identical to the inline map**, with
+nothing to pan.
+
+- `.map-plate` height `100vh` → **`100dvh`** (mobile browser chrome must not clip it)
+- `@media (max-width:640px)`: plate image `width:250%` (≈1165 px in a 481 px
+  viewport) so the plate is **2.4×** the screen and `overflow:auto` pans it
+- `-webkit-overflow-scrolling: touch`
+- measured in browser: viewport 481 px, img 1165 px, scrollWidth 1165 px,
+  `touch-action: auto` (nothing blocks native pinch)
+
+No `#map-container` / `touch-action` rule exists anywhere in the repo — the CSS
+quoted by the owner comes from a pan/zoom tutorial, not this codebase.
+
+**Status of topic #4:** temporarily `published` so the page can be reviewed. It is
+**not deployed** — production still serves the previous version.
+
+## 2026-12-15 — Map step A + Δ: point hit areas, paper behind the hillshade
+
+**A — touch targets.** `build_v3.py` now emits a `<g id="hits">` layer on top of the
+points: 28 invisible circles (20 points + 8 story pins), each with a native `<title>`.
+
+Each radius is **the largest that does not overlap its nearest neighbour**:
+`r = clamp(0.44 × NN, 6.5, 18)` SVG units. The closest pairs are 17.5 units apart
+(Σφεντάμι ↔ Χιονοδρομικό, Πιάνα ↔ Πηγές Ελισσώνα), so 44 px CSS targets are **not
+possible inline** — the map renders at ~505 px, i.e. 0.51×, so 44 px would be
+r≈43 and would swallow four neighbours. On the full-screen plate (2.4× on a phone)
+the same circles reach ~42 px. 
+
+3 of the 28 hit areas link to the index: `#village-vytina`, `#village-dimitsana`,
+`#entry-moni-prodromou`. The rest carry only a `<title>` — no invented destinations.
+
+**Δ — paper behind the hillshade.** The SVG already painted a `#F7F5F0` rect under
+the lazy `<image>`; `.map-frame svg` and `.map-plate img` now also carry
+`background: var(--paper)` so a slow WebP shows paper, never white.
+
+`data-map-version` corrected `1.0` → **`1.1`** (matches `map-points.json`).
+
+**Gates.** build 11 pages · hits group present, 28 transparent circles, 3 index
+links in `dist` · 0 collisions · `audit:guides` **3 pass / 0 fail across 4 pages**.

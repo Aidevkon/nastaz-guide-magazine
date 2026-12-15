@@ -181,6 +181,10 @@ const guidesJsonCollection = defineCollection({
           type: z.string(),
           name: z.string(),
           note: z.string(),
+          /** Editorial line for the issue index (ADR-005).
+           *  Must NOT carry opening hours, prices or phone numbers — those
+           *  belong to the microsite. Used only by the issue-level index. */
+          index_note: z.string().optional(),
           linked_venue_slug: z.string().nullish(),
         })
       )
@@ -228,9 +232,135 @@ const guidesJsonCollection = defineCollection({
   }),
 });
 
+/**
+ * Villages — the CURATION layer (ADR-005).
+ * A village is a place, not a chapter: it outlives the issue that introduced it.
+ * Entries carry no clock, no hours, no prices — those live in the venue JSON
+ * and render on the microsite. `chapter_ref: null` means "curated, not narrated".
+ */
+const villagesCollection = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/villages' }),
+  schema: z.object({
+    slug: z.string(),
+    name: z.string(),
+    region: z.string(),
+    /** Provenance tag only — the village is not owned by the issue. */
+    issue: z.string().optional(),
+    chapter_slug: z.string(),
+    chapter_label: z.string(),
+    entries: z
+      .array(
+        z.object({
+          id: z.string(),
+          category: z.string(),
+          name: z.string(),
+          /** One human-written line. No hours, prices, phones, ratings. */
+          note: z.string(),
+          /** null = indexed but not narrated in the chapter. */
+          chapter_ref: z.string().nullable().default(null),
+          linked_venue_slug: z.string().nullable().default(null),
+          /**
+           * Optional coordinates for a landmark or a place with no microsite.
+           * When present and there is no linked venue, the row carries a
+           * «Στον χάρτη» link instead — the other half of the locked CTA rule.
+           */
+          coordinates: z
+            .object({ lat: z.number(), lng: z.number() })
+            .nullable()
+            .default(null),
+          /** Provenance tag into arkadia_kb. Never rendered. */
+          fact_id: z.string().nullable().default(null),
+          /**
+           * Optional editorial lift. Absent = keep the array position.
+           * Order belongs to the editor (ADR-005 P4), never to a category sort.
+           */
+          order: z.number().nullable().default(null),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+/**
+ * Topics — the issue is a THEMATIC BOARD, not a region + villages.
+ * One file per topic in `src/content/topics/NN-slug.md`, 19 topics in 5 sections.
+ * `issue` + `order` are required so Τεύχος 02 can live beside Τεύχος 01.
+ */
+const topicsCollection = defineCollection({
+  type: 'content',
+  schema: z.object({
+    issue: z.string(),
+    /** Position on the issue board, 1..n. Editor-controlled, never sorted by kind. */
+    order: z.number().int().positive(),
+    section: z.enum(['Άνοιγμα', 'Τόποι', 'Άνθρωποι', 'Μύθος και γεύση', 'Κλείσιμο']),
+    /** Locked enum: add a line only when a real issue needs a new format. */
+    kind: z.enum([
+      'Editor’s Note', 'Word', 'Field Notes', 'map', 'Περιγραφικό', 'Ρεπορτάζ',
+      'Σημείωση', 'Πορτρέτα', 'Προφίλ', 'At Work With', 'Odd Jobs', 'Cult Rooms', 'Δοκίμιο',
+      'Object Matters', 'Seasonal Produce', 'How to', 'Top Tip', 'Point of View',
+    ]).optional(),
+    title: z.string(),
+    standfirst: z.string().optional(),
+    status: z.enum(['open', 'planned', 'draft', 'published']).default('planned'),
+    /** #6 is the hub that links to the published chapters (ADR-002 guides). */
+    chapterHub: z.boolean().default(false),
+    /** #4 points at a maps/*.json record. */
+    mapRef: z.string().optional(),
+    media: z.object({
+      asset: z.string(),
+      alt: z.string(),
+      caption: z.string().optional(),
+      credit: z.string().optional(),
+    }).optional(),
+  }),
+});
+
+/**
+ * Maps — the data behind the drawn map (#4). The SVG is the picture; this is
+ * the text equivalent for screen readers and print, and the source for QGIS.
+ * `ele` is the editor's authority; `eleOsm` keeps the OSM tag as cross-check.
+ */
+const mapsCollection = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/maps' }),
+  schema: z.object({
+    issue: z.string(),
+    title: z.string(),
+    villages: z.array(z.object({
+      name: z.string(),
+      ele: z.number().int(),
+      eleOsm: z.number().int().nullable().default(null),
+      /** ΓΥΣ/ΕΛΣΤΑΤ measures the settlement seat. Note explains a peak inside it. */
+      eleNote: z.string().optional(),
+      lat: z.number().nullable().default(null),
+      lng: z.number().nullable().default(null),
+      primary: z.boolean().default(false),
+    })).default([]),
+    peaks: z.array(z.object({
+      name: z.string(),
+      ele: z.number().int(),
+      lat: z.number().nullable().default(null),
+      lng: z.number().nullable().default(null),
+    })).default([]),
+    rivers: z.array(z.string()).default([]),
+    storyPins: z.array(z.object({
+      topicOrder: z.number().int().positive(),
+      placeName: z.string(),
+      note: z.string(),
+    })).default([]),
+    source: z.string(),
+    elevationChecked: z.string(),
+    /** e.g. «ΓΥΣ / ΕΛΣΤΑΤ — υψόμετρο έδρας οικισμού». Rendered with the tables. */
+    elevationAuthority: z.string().optional(),
+    note: z.string().optional(),
+  }),
+});
+
 export const collections = {
   issues: issuesCollection,
   guides: guidesCollection,
   guidesJson: guidesJsonCollection,
   venues: venuesCollection,
+  villages: villagesCollection,
+  topics: topicsCollection,
+  maps: mapsCollection,
 };

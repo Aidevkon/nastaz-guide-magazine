@@ -1,0 +1,51 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MapSheet from '@/components/MapSheet.astro';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics', (t) => t.data.status === 'published');
+  return topics.map((t) => ({
+    params: { number: t.data.issue.split('-')[0], topic: t.slug },
+    props: { topic: t },
+  }));
+}
+
+const { topic } = Astro.props;
+const issue = await getEntry('issues', topic.data.issue);
+const issueNumber = String(issue?.data.number ?? 1).padStart(2, '0');
+const { Content } = await topic.render();
+
+const wordCount = (topic.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+---
+
+<BaseLayout
+  title={`${topic.data.title} — Τεύχος ${issueNumber} — Nastaz Guide`}
+  description={topic.data.standfirst ?? topic.data.title}
+  footerSpacing="mt-0"
+>
+  <article class="container-editorial pt-6 pb-6 md:pt-10 md:pb-8">
+    <div class="max-w-[62ch] mx-auto">
+      <div class="flex items-center justify-between gap-4 mb-10">
+        <a href={`/issues/${issueNumber}/`} class="eyebrow text-earth hover:text-brand-ink transition-colors inline-flex min-h-[44px] items-center gap-2">
+          <span aria-hidden="true">←</span>
+          <span>Περιεχόμενα</span>
+        </a>
+        <span class="eyebrow text-earth/60 tabular-nums">Θέμα {String(topic.data.order).padStart(2, '0')}</span>
+      </div>
+
+      <div class="eyebrow text-earth mb-3">{topic.data.kind === 'map' ? 'Χάρτης' : topic.data.kind}</div>
+      <h1 class="font-serif text-3xl md:text-5xl font-medium leading-none text-ink mb-4">{topic.data.title}</h1>
+      {topic.data.standfirst && <p class="text-lead text-brand-ink leading-relaxed mb-12">{topic.data.standfirst}</p>}
+
+      {topic.data.kind === 'map' && <MapSheet />}
+
+      {wordCount > 0 && (
+        <div class="prose-editorial text-earth leading-[1.8]">
+          <Content />
+        </div>
+      )}
+
+    </div>
+  </article>
+</BaseLayout>

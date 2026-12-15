@@ -6,8 +6,10 @@ interface Props {
   title: string;
   coverImage: string;
   subtitle: string;
+  /** Where the saved card should point. Defaults to the guide URL. */
+  url?: string;
 }
-const { slug, title, coverImage, subtitle } = Astro.props;
+const { slug, title, coverImage, subtitle, url = `/guides/${slug}/` } = Astro.props;
 ---
 
 <button
@@ -17,6 +19,7 @@ const { slug, title, coverImage, subtitle } = Astro.props;
   data-title={title}
   data-cover={coverImage}
   data-subtitle={subtitle}
+  data-url={url}
   aria-pressed="false"
 >
   <span class="js-save-icon" aria-hidden="true">♡</span>
@@ -54,6 +57,7 @@ const { slug, title, coverImage, subtitle } = Astro.props;
         title: btn.dataset.title || '',
         cover: btn.dataset.cover || '',
         subtitle: btn.dataset.subtitle || '',
+        url: btn.dataset.url || `/guides/${slug}/`,
         savedAt: new Date().toISOString(),
       });
       action = 'added';

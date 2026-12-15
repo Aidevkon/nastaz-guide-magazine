@@ -15,6 +15,9 @@ interface Props {
   noindex?: boolean;
   /** Extra spacing above the footer. Default 'mt-24'; issue pages pass 'mt-0'. */
   footerSpacing?: string;
+  /** schema.org structured data. One object or an array of objects.
+   *  Emitted as a single <script type="application/ld+json"> in <head>. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -24,6 +27,7 @@ const {
   type = 'website',
   noindex = false,
   footerSpacing = 'mt-24',
+  jsonLd,
 } = Astro.props;
 
 // Social crawlers need absolute URLs; Astro.url is relative in SSG.
@@ -46,6 +50,15 @@ const ogImage = image ? new URL(image, site).href : undefined;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <!-- Structured data (schema.org). `<` is escaped so the JSON can never
+         close the script tag early. -->
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\u003c')}
+      />
+    )}
 
     <!-- Open Graph — every share becomes a card, not a bare link -->
     <meta property="og:type" content={type} />

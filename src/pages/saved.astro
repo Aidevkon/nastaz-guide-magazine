@@ -1,5 +1,15 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+
+// The set of real guide slugs, known at build time. Items saved before the
+// village index existed carry no `url`, so the client cannot tell a guide
+// slug from a village-entry slug. This list settles it: a slug in the set
+// goes to /guides/<slug>/, anything else goes to /evretirio/.
+const guideSlugs = [
+  ...(await getCollection('guides', (g) => !g.data.draft)).map((g) => g.slug),
+  ...(await getCollection('guidesJson', (e) => !e.data.publish.draft)).map((e) => e.id),
+];
 ---
 
 <BaseLayout title="Τα ταξίδια μου — Nastaz Guide">
@@ -18,7 +28,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       </p>
     </div>
 
-    <div id="saved-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"></div>
+    <div
+      id="saved-list"
+      data-guide-slugs={JSON.stringify(guideSlugs)}
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
+    >
+    </div>
 
     <div id="saved-footer" class="hidden mt-12 pt-6 border-t border-earth/20">
       <button
@@ -46,6 +61,14 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   function render() {
     const items = getSaved();
     const list = document.getElementById('saved-list')!;
+    // Build-time list of real guide slugs, passed through the DOM because an
+    // Astro <script> cannot read frontmatter variables.
+    let knownGuides: string[] = [];
+    try {
+      knownGuides = JSON.parse(list.dataset.guideSlugs || '[]');
+    } catch {
+      knownGuides = [];
+    }
     const empty = document.getElementById('saved-empty')!;
     const footer = document.getElementById('saved-footer')!;
 
@@ -65,11 +88,15 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       // "/images/x.jpg", which no longer exists. Drop the thumbnail instead of
       // emitting a guaranteed 404 — the card keeps its title and subtitle.
       const coverUrl = item.cover && !item.cover.startsWith('/images/') ? item.cover : '';
+      // Items saved before the village index existed carry no url; for those,
+      // the slug is a guide slug. New items always carry their destination.
+      const known = knownGuides.includes(item.slug);
+      const href = item.url || (known ? `/guides/${item.slug}/` : '/evretirio/');
       const card = document.createElement('article');
       card.className =
         'group bg-sand border border-earth/20 rounded-sm overflow-hidden hover:border-brand-ink transition-colors';
       card.innerHTML = `
-        <a href="/guides/${escapeHtml(item.slug)}/" class="block">
+        <a href="${escapeHtml(href)}" class="block">
           ${coverUrl ? `<div class="aspect-[4/3] bg-sand relative overflow-hidden">
             <img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover" onerror="this.style.display='none'" />
           </div>` : ''}
