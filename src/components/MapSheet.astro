@@ -190,6 +190,9 @@ const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
     display: block;
     width: 100%;
     height: auto;
+    /* Δ: the lazy hillshade <image> sits inside the SVG on a paper rect; this
+       keeps the same tone while that WebP is still loading. */
+    background: var(--paper);
   }
 
   /* the expand affordance: quiet, top-right, never over the legend */
@@ -245,6 +248,9 @@ const area = `${line}L${PW} ${PH - PADB}L0 ${PH - PADB}Z`;
     height: auto;
     max-width: 1400px;
     margin: 0 auto;
+    /* Δ: before the lazy SVG/WebP paints, show the same paper tone as the map
+       base — no white flash on a slow connection. */
+    background: var(--paper);
   }
 
   /* on a phone the plate image must be LARGER than the viewport,

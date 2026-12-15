@@ -309,3 +309,27 @@ quoted by the owner comes from a pan/zoom tutorial, not this codebase.
 
 **Status of topic #4:** temporarily `published` so the page can be reviewed. It is
 **not deployed** — production still serves the previous version.
+
+## 2026-12-15 — Map step A + Δ: point hit areas, paper behind the hillshade
+
+**A — touch targets.** `build_v3.py` now emits a `<g id="hits">` layer on top of the
+points: 28 invisible circles (20 points + 8 story pins), each with a native `<title>`.
+
+Each radius is **the largest that does not overlap its nearest neighbour**:
+`r = clamp(0.44 × NN, 6.5, 18)` SVG units. The closest pairs are 17.5 units apart
+(Σφεντάμι ↔ Χιονοδρομικό, Πιάνα ↔ Πηγές Ελισσώνα), so 44 px CSS targets are **not
+possible inline** — the map renders at ~505 px, i.e. 0.51×, so 44 px would be
+r≈43 and would swallow four neighbours. On the full-screen plate (2.4× on a phone)
+the same circles reach ~42 px. 
+
+3 of the 28 hit areas link to the index: `#village-vytina`, `#village-dimitsana`,
+`#entry-moni-prodromou`. The rest carry only a `<title>` — no invented destinations.
+
+**Δ — paper behind the hillshade.** The SVG already painted a `#F7F5F0` rect under
+the lazy `<image>`; `.map-frame svg` and `.map-plate img` now also carry
+`background: var(--paper)` so a slow WebP shows paper, never white.
+
+`data-map-version` corrected `1.0` → **`1.1`** (matches `map-points.json`).
+
+**Gates.** build 11 pages · hits group present, 28 transparent circles, 3 index
+links in `dist` · 0 collisions · `audit:guides` **3 pass / 0 fail across 4 pages**.
